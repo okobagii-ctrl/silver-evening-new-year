@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мөнгөн үдэш · Дэлгэрэнгүй мэдээлэл</title>
+<meta name="description" content="Дохиолол холбооны II анги — шинэ жилийн «Мөнгөн үдэш» баярын үдэшлэг. 2026.12.24, 18:00, Sonne Plaza 5 давхар, B event hall.">
+<meta name="theme-color" content="#7e0f1c">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+.garl{position:absolute;left:0;right:0;top:0;z-index:1;pointer-events:none}
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:130px 18px clamp(150px,22vw,230px);overflow:hidden}
+.hero>*{position:relative;z-index:2}
+.hero>.garl,.hero>.trees,.hero>.bank{position:absolute}
+.bank{left:0;right:0;bottom:-1px;z-index:1;width:100%;height:clamp(60px,9vw,110px);display:block}
+.chip{background:#fff;border-radius:999px;padding:7px 16px;display:inline-flex;box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
+.chip img{height:40px;width:auto;display:block}
+.title{font:500 clamp(58px,13vw,120px)/1 CG,Georgia,serif;margin:22px 0 0;letter-spacing:-.5px}
+.sub{font:italic 500 clamp(20px,3.6vw,28px)/1.3 CG,Georgia,serif;margin:8px 0 0;color:#f6e6e8}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:18px 0 0;font-size:16px;color:#fbeef0}
+.meta b{color:#fff;font-weight:600}
+.trees{inset:auto 0 clamp(14px,2.4vw,34px) 0;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;padding:0 2vw}
+.trees svg{width:clamp(110px,20vw,220px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.trees svg.s{width:clamp(80px,13vw,150px);margin-left:-4vw}
+.trees .r{display:flex;align-items:flex-end;flex-direction:row-reverse}.trees .r svg.s{margin-left:0;margin-right:-4vw}
+.trees .l{display:flex;align-items:flex-end}
+@media(max-width:600px){.trees svg{width:96px}.trees svg.s{width:66px}}
+</style>
+</head>
+<body class="night">
+<canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+<header class="hero">
+  <div class="garl" id="garl"></div>
+  <span class="chip"><img src="assets/logo.png" alt="Дохиолол холбооны II анги"></span>
+  <h1 class="title foil">Мөнгөн үдэш</h1>
+  <p class="sub">Шинэ жилийн баярын үдэшлэг</p>
+  <p class="meta"><span><b>12 сарын 24, Пүрэв</b> · 18:00</span><span>Sonne Plaza, 5 давхар · B event hall</span></p>
+
+<style>
+.count{margin:30px auto 0;width:min(100%,560px)}
+.count h2{font:500 15px/1.3 IN,sans-serif;margin:0 0 12px;color:#f6e6e8}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cell{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:12px 4px 10px;backdrop-filter:blur(3px)}
+.cell b{display:block;font:600 clamp(36px,8vw,56px)/1 CG,Georgia,serif;color:#fff}
+.cell span{display:block;font-size:13px;color:#f3dfe2;margin-top:4px}
+.total{margin:12px 0 0;font-size:15px;color:#fbeef0}.total b{font-size:20px;color:#fff}
+</style>
+  <section class="count" aria-label="Үдэшлэг хүртэлх хугацаа">
+    <h2 id="ctitle">Үдэшлэг эхлэхэд</h2>
+    <div class="cells" id="cells">
+      <div class="cell"><b id="cd">–</b><span>хоног</span></div>
+      <div class="cell"><b id="ch">–</b><span>цаг</span></div>
+      <div class="cell"><b id="cm">–</b><span>минут</span></div>
+      <div class="cell"><b id="cs">–</b><span>секунд</span></div>
+    </div>
+    <p class="total" id="total"></p>
+  </section>
+
+<style>
+.remind{display:flex;gap:16px;align-items:center;text-align:left;margin:26px auto 0;width:min(100%,560px);background:#fff;color:var(--ink);border-radius:12px;padding:16px 18px;box-shadow:0 20px 40px -18px rgba(0,0,0,.55)}
+.remind .ic{flex:none;width:52px;height:64px;border-radius:7px;background:var(--red2);display:grid;place-items:center;color:#fff;font:600 18px/1 CG,serif;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #e2c4c8}
+.remind p{margin:0;font-size:15px;line-height:1.5}.remind b{color:var(--red)}
+</style>
+  <aside class="remind">
+    <div class="ic" aria-hidden="true">123</div>
+    <p><b>Ирцээ бүртгүүлэхээ мартуузай.</b> Танхимын хаалганы хажууд байрлах угтах самбарт урилгын дугаараа оруулна уу. Самбар таны ширээг зааж өгнө.</p>
+  </aside>
+  <svg class="bank" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C160 20 300 70 460 52S760 18 940 46s320 30 500-6V110H0Z" fill="#fff"/><path d="M0 60C160 20 300 70 460 52S760 18 940 46s320 30 500-6" fill="none" stroke="#dfe3e7" stroke-width="2"/></svg>
+  <div class="trees" aria-hidden="true"><div class="l" id="tl"></div><div class="r" id="tr"></div></div>
+</header>
+
+<style>
+.paper{position:relative;z-index:2;background:#fff;color:var(--ink)}
+.band{padding:clamp(44px,7vw,80px) max(5vw,18px)}
+.wrap{max-width:880px;margin:0 auto}
+.kick{font-size:14px;color:var(--red2);font-weight:500;margin:0 0 4px}
+h2.h{font:500 clamp(32px,5vw,42px)/1.1 CG,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.greet{max-width:640px;margin:0 auto;text-align:center}
+.greet p{font:500 clamp(20px,3vw,24px)/1.55 CG,Georgia,serif;margin:0 0 14px}
+.greet .sig{font:14px/1.5 IN,sans-serif;color:var(--mute);margin-top:18px}
+.orn{display:block;width:120px;margin:0 auto 18px}
+.alt{background:#f6f6f7;border-block:1px solid #ececee}
+.prog{list-style:none;margin:22px 0 0;padding:0;max-width:640px}
+.prog li{display:grid;grid-template-columns:118px 1fr;gap:18px;padding:16px 0;border-top:1px solid var(--line)}
+.prog li:last-child{border-bottom:1px solid var(--line)}
+.prog .t{font:600 24px/1.2 CG,Georgia,serif;color:var(--red);white-space:nowrap}
+.prog .t.s{font-size:18px;padding-top:3px}
+.prog b{font-weight:600;display:block}.prog span{color:var(--mute);font-size:15px}
+.soon{font-size:14px;color:var(--mute);margin:14px 0 0}
+</style>
+<main class="paper">
+  <section class="band" aria-label="Мэндчилгээ">
+    <div class="greet">
+      <svg class="orn" viewBox="0 0 120 24" aria-hidden="true"><path d="M0 12h46M74 12h46" stroke="#b9bec4"/><path d="M60 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#a3162b"/></svg>
+      <p>Дохиолол холбооны II анги 2026 оныг хамтдаа амжилттай өндөрлүүлж буй энэ сайхан үед Таныг шинэ жилийн «Мөнгөн&nbsp;үдэш» баярын үдэшлэгт хүндэтгэн урьж байна.</p>
+      <p>Жилийн турш дохио, холбоог тасралтгүй ажиллуулсан Таны хөдөлмөрт талархаж, ирэх 2027 оныг дулаан уур амьсгал, инээд хөөрөөр хамтдаа угтъя.</p>
+      <p class="sig">Хүндэтгэсэн,<br>Дохиолол холбооны II анги</p>
+    </div>
+  </section>
+
+  <section class="band alt" id="programme">
+    <div class="wrap">
+      <p class="kick">Хөтөлбөр</p>
+      <h2 class="h">Үдшийн хөтөлбөр</h2>
+      <ol class="prog">
+        <li><div class="t">18:00</div><div><b>Зочдыг угтах</b><span>Угтах самбарт урилгын дугаараа оруулж ирцээ бүртгүүлэх, ширээгээ мэдэх · зураг авахуулах булан</span></div></li>
+        <li><div class="t s">Үдшийн турш</div><div><b>10 мөнгөн шагналын сугалаа</b><span>ҮЭ-ийн гишүүдийн урилгын дугаараас тодруулна</span></div></li>
+      </ol>
+      <p class="soon">Дэлгэрэнгүй хөтөлбөрийг удахгүй энд нэмнэ.</p>
+    </div>
+  </section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:22px}
+.fig{border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden;margin:0}
+.fig svg{display:block;width:100%;height:auto}
+.addr{font-size:17px;margin:0 0 6px}.addr small{display:block;color:var(--mute);font-size:15px;margin-top:6px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn.line:focus-visible{outline-color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+</style>
+  <section class="band" id="map">
+    <div class="wrap">
+      <p class="kick">Байршил</p>
+      <h2 class="h">Хэрхэн очих вэ</h2>
+      <div class="two">
+        <figure class="fig">
+          <svg viewBox="0 0 520 300" role="img" aria-label="3, 4-р хорооллын эцсийн уулзвараас баруун тийш 200 метрт Sonne Plaza">
+            <rect width="520" height="300" fill="#fbfbfc"/>
+            <g fill="#ebecee"><rect x="0" y="128" width="520" height="44"/><rect x="368" y="0" width="44" height="300"/></g>
+            <g stroke="#fff" stroke-width="2" stroke-dasharray="10 10"><path d="M0 150H368M412 150H520"/><path d="M390 0V128M390 172V300"/></g>
+            <circle cx="390" cy="150" r="30" fill="none" stroke="#c9cdd2" stroke-dasharray="3 4"/>
+            <text x="358" y="205" text-anchor="end" font-family="IN,sans-serif" font-size="13" fill="#6b6266">3, 4-р хорооллын</text>
+            <text x="358" y="222" text-anchor="end" font-family="IN,sans-serif" font-size="13" fill="#6b6266">эцсийн уулзвар</text>
+            <path d="M350 108H150" stroke="#a3162b" stroke-width="2.5"/><path d="M160 100l-12 8 12 8" fill="none" stroke="#a3162b" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="250" y="96" text-anchor="middle" font-family="IN,sans-serif" font-size="14" font-weight="600" fill="#a3162b">≈ 200 м баруун тийш</text>
+            <rect x="40" y="186" width="120" height="86" rx="3" fill="#7e0f1c"/><g fill="#fff" opacity=".22"><rect x="52" y="212" width="96" height="6"/><rect x="52" y="226" width="96" height="6"/><rect x="52" y="240" width="96" height="6"/></g><rect x="52" y="198" width="96" height="6" fill="#e9ecef"/>
+            <text x="100" y="290" text-anchor="middle" font-family="IN,sans-serif" font-size="13" font-weight="600" fill="#1c1416">SONNE PLAZA</text>
+            <g transform="translate(486 34)" font-family="IN,sans-serif" font-size="11" fill="#6b6266" text-anchor="middle"><path d="M0-14 5 2H-5Z"/><text y="16">Х</text></g>
+          </svg>
+        </figure>
+        <div>
+          <p class="addr"><b>Sonne Plaza, 5 давхар — B event hall</b><small>3, 4-р хорооллын эцсийн уулзвараас баруун тийш 200 метрт</small></p>
+          <div class="btns">
+            <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Sonne%20Plaza%20Ulaanbaatar" target="_blank" rel="noopener">Google Maps-д нээх</a>
+            <button class="btn line" id="copy" type="button">Хаяг хуулах</button>
+          </div>
+          <p class="note">Зураг нь схем бөгөөд масштабгүй.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<style>
+.plan{margin-top:22px;overflow-x:auto}
+.swipe{display:none;font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(max-width:600px){.plan svg{width:720px!important;max-width:none}.swipe{display:block}}
+.callout{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;padding:14px 16px;border-radius:8px;background:#fbf1f2;border:1px solid #efd3d7;font-size:15px}
+.callout b{color:var(--red)}
+.route{animation:walk 1s linear infinite}@keyframes walk{to{stroke-dashoffset:-17}}
+.ring{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-out infinite}@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(1.8);opacity:0}}
+</style>
+  <section class="band alt" id="hall">
+    <div class="wrap">
+      <p class="kick">Заалны зохион байгуулалт</p>
+      <h2 class="h">Үдэшлэгийн танхим</h2>
+      <figure class="fig plan" id="plan"></figure>
+      <p class="swipe">Схемийг хажуу тийш гүйлгэж харна уу →</p>
+      <p class="callout"><span><b>Угтах самбар</b> танхимын хаалганы хажууд байрлана. Урилгын дугаараа оруулж ирцээ бүртгүүлэхэд таны нэр, ширээний дугаар болон ширээ рүү очих зам дэлгэцэнд гарна.</span></p>
+      <p class="note">Схем нь ойролцоо. Ширээ 17 орчим, нэг ширээнд 10 орчим хүн.</p>
+    </div>
+  </section>
+
+<style>
+.foot{background:var(--red);color:#f3e9ea;text-align:center;font-size:14px;position:relative;z-index:2}
+.foot .serif{font-size:28px;color:#fff;margin:0 0 4px}
+</style>
+  <footer class="band foot">
+    <p class="serif">Шинэ оны мэнд хүргэе</p>
+    <p style="margin:0">Дохиолол холбооны II анги · 2026.12.24</p>
+  </footer>
+</main>
+
+<script src="assets/fx.js"></script>
+<script src="assets/plan.js"></script>
+<script>
+{
+  FX.snow(document.getElementById('fx'));
+  FX.garland(document.getElementById('garl'));
+  document.getElementById('tl').innerHTML = FX.tree() + FX.tree({ cls: 's', baubles: false });
+  document.getElementById('tr').innerHTML = FX.tree() + FX.tree({ cls: 's', baubles: false });
+  document.getElementById('plan').innerHTML = PLAN.svg({ callout: true });
+
+  // Countdown to 2026-12-24 18:00 Ulaanbaatar (UTC+8)
+  const START = Date.UTC(2026, 11, 24, 10, 0, 0);
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  function tick() {
+    const ms = START - Date.now();
+    if (ms <= 0) {
+      $('ctitle').textContent = 'Үдэшлэг эхэллээ — тавтай морил!';
+      $('cells').hidden = true; $('total').textContent = ''; return;
+    }
+    const s = Math.floor(ms / 1000);
+    $('cd').textContent = Math.floor(s / 86400);
+    $('ch').textContent = pad(Math.floor(s % 86400 / 3600));
+    $('cm').textContent = pad(Math.floor(s % 3600 / 60));
+    $('cs').textContent = pad(s % 60);
+    $('total').innerHTML = 'Нийт <b>' + Math.floor(s / 3600).toLocaleString('en-US').replace(/,/g, ' ') + '</b> цаг үлдлээ';
+    setTimeout(tick, 1000 - (Date.now() % 1000));
+  }
+  tick();
+
+  const ADDRESS = 'Sonne Plaza, 5 давхар, B event hall — 3, 4-р хорооллын эцсийн уулзвараас баруун тийш 200 метр';
+  const cp = $('copy');
+  cp.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(ADDRESS); cp.textContent = 'Хуулагдлаа'; } catch (e) { cp.textContent = 'Хуулах боломжгүй'; }
+    setTimeout(() => cp.textContent = 'Хаяг хуулах', 2200);
+  });
+}
+</script>
+</body>
+</html>

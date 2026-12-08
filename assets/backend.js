@@ -2,7 +2,7 @@
    With SHEET_URL set, everything goes to the organiser's Google Sheet (Apps Script web app),
    so both entrance screens and the admin see one list. Without it, a local demo runs on this device. */
 (function () {
-  const SHEET_URL = '';   // ← Apps Script "Web app" URL (…/exec) goes here
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbx41NUc11twhRJKtTViXSsw78nT-hz7mlMlBgIXo3k-HuV5t6tKfAbfJ-SusbJycGE/exec';
   // Without a Sheet, the guest list comes from assets/admin.enc.json, which opens only with the admin password.
   let DEMO = null;
   async function openAdminList(p) {

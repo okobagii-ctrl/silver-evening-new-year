@@ -78,18 +78,28 @@
   <div class="cardwrap">
     <article class="icard" id="icard">
       <div class="bough" id="bough" aria-hidden="true"></div>
-      <img class="logo" src="assets/logo.png" alt="Дохиолол холбооны II анги">
-      <p class="dear">Эрхэм</p>
+      <svg class="hang" viewBox="0 0 480 150" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+        <defs><radialGradient id="hb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#e3e6e9"/><stop offset=".8" stop-color="#9aa0a6"/><stop offset="1" stop-color="#6b7177"/></radialGradient>
+        <radialGradient id="hr" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff8a99"/><stop offset=".45" stop-color="#d11a35"/><stop offset="1" stop-color="#7e0f1c"/></radialGradient></defs>
+        <g stroke="#d5d9dd" stroke-width="1"><path d="M58 0v62M118 0v104M362 0v94M422 0v54"/></g>
+        <g class="sway" style="transform-origin:58px 0"><rect x="53" y="60" width="10" height="7" rx="1.5" fill="#c9cdd2"/><circle cx="58" cy="80" r="14" fill="url(#hb)"/><ellipse cx="53" cy="75" rx="4" ry="2.6" fill="#fff" opacity=".9"/></g>
+        <g class="sway" style="transform-origin:118px 0;animation-delay:-1.5s"><rect x="113" y="102" width="10" height="7" rx="1.5" fill="#c9cdd2"/><circle cx="118" cy="124" r="17" fill="url(#hr)"/><path d="M101 124q17 6 34 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><ellipse cx="112" cy="117" rx="4.5" ry="3" fill="#fff" opacity=".8"/></g>
+        <g class="sway" style="transform-origin:362px 0;animation-delay:-2.5s"><path transform="translate(362 112) scale(1.5)" d="M0-12l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2L0 6.1-7.4 10.3l1.8-8.2-6.2-5.6 8.3-.9z" fill="url(#hb)" stroke="#8f959b" stroke-width=".6"/></g>
+        <g class="sway" style="transform-origin:422px 0;animation-delay:-.8s"><rect x="417" y="52" width="10" height="7" rx="1.5" fill="#c9cdd2"/><circle cx="422" cy="71" r="13" fill="url(#hb)"/><g fill="#fff"><circle cx="418" cy="68" r="1.2"/><circle cx="426" cy="73" r="1"/><circle cx="421" cy="77" r="1.1"/><circle cx="427" cy="66" r=".9"/></g></g>
+      </svg>
+      <span class="ichip"><img src="assets/logo.png" alt="Дохиолол холбооны II анги"></span>
+      <h1 class="ititle foil">Мөнгөн үдэш</h1>
+      <p class="isub">Шинэ жилийн баярын үдэшлэг</p>
+      <svg class="orn2" viewBox="0 0 200 20" aria-hidden="true"><path d="M0 10h78M122 10h78" stroke="url(#ol)"/><defs><linearGradient id="ol" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#dfe3e7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g transform="translate(100 10)" stroke="#e8ebee" stroke-width="1.1" stroke-linecap="round" fill="none"><path d="M0-8V8M-6.9-4 6.9 4M-6.9 4 6.9-4"/><path d="M-2-6 0-4 2-6M-2 6 0 4 2 6"/></g></svg>
+      <p class="dear">Эрхэм хүндэт</p>
       <p class="name" id="cName"></p>
       <p class="dept" id="cDept"></p>
-      <svg class="arcs" viewBox="0 0 340 150" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#c3c7cc" stop-opacity="0"/><stop offset=".5" stop-color="#a2a8ae"/><stop offset="1" stop-color="#c3c7cc" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#sg)" stroke-width="1"><path d="M110 150a60 60 0 0 1 120 0"/><path d="M80 150a90 90 0 0 1 180 0"/><path d="M50 150a120 120 0 0 1 240 0"/><path d="M20 150a150 150 0 0 1 300 0" stroke-width=".7"/></g></svg>
-      <h1 class="ititle foil-d">Мөнгөн үдэш</h1>
-      <p class="isub">Шинэ жилийн баярын үдэшлэгт хүндэтгэн урьж байна</p>
-      <div class="rule" aria-hidden="true"></div>
+      <p class="invite">Таныг <b>Дохиолол холбооны II анги</b> шинэ жилийн «Мөнгөн&nbsp;үдэш» баярын үдэшлэгт хүндэтгэн урьж байна.</p>
       <div class="when"><div class="d">24</div><div class="v" aria-hidden="true"></div><div class="l"><b>12 сарын 24, Пүрэв</b>18:00 цагт</div></div>
-      <p class="where"><b>B event hall</b><small>Sonne Plaza, 5 давхар</small></p>
+      <p class="where"><b>B event hall</b> · Sonne Plaza, 5 давхар</p>
       <div class="stub">
-        <div class="code"><span>Таны урилгын код</span><b id="cCode"></b><em>Танхимын хаалганы хажуудах угтах самбарт энэ кодоо оруулж ирцээ бүртгүүлнэ үү</em></div>
+        <div class="code"><span>Таны урилгын код</span><b id="cCode"></b>
+          <em>Танхимын хаалганы хажуудах угтах самбарт энэ кодоо оруулж ирцээ бүртгүүлж, ширээгээ заалгуулаарай <svg class="santa" viewBox="0 0 64 64" role="img" aria-label="Шинэ жилийн малгайтай инээмсэглэл"><circle cx="32" cy="38" r="22" fill="#ffcc4d"/><circle cx="32" cy="38" r="22" fill="url(#sf)"/><defs><radialGradient id="sf" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#e8a317" stop-opacity=".25"/></radialGradient></defs><path d="M22 37q3-4 6 0M36 37q3-4 6 0" stroke="#664500" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M20 43q12 15 24 0z" fill="#664500"/><path d="M24 47q8 5 16 0q-8 4-16 0z" fill="#ff7a8a"/><circle cx="18" cy="44" r="3.2" fill="#ff8f6b" opacity=".55"/><circle cx="46" cy="44" r="3.2" fill="#ff8f6b" opacity=".55"/><path d="M12 25Q22 3 44 8q8 2 12 14l-6 2Q46 14 40 14 26 13 20 27z" fill="#d11a35"/><path d="M10 25q22-9 44 0v6q-22-9-44 0z" fill="#fff"/><circle cx="54" cy="25" r="5" fill="#fff"/></svg></em></div>
         <div class="qrb"><div class="q" id="qr" role="img" aria-label="Сайтын QR код"></div><small>Дэлгэрэнгүй мэдээлэл</small></div>
       </div>
     </article>

@@ -3,12 +3,17 @@
    so both entrance screens and the admin see one list. Without it, a local demo runs on this device. */
 (function () {
   const SHEET_URL = '';   // ← Apps Script "Web app" URL (…/exec) goes here
-  const DEMO_PASS = 'demo2026';
-  const DEMO = [
-    ['4827', 'Холбооны тасаг', 'Бат-Эрдэнэ', 1, 1], ['3519', 'Холбооны тасаг', 'Оюунчимэг', 1, 1], ['7064', 'Дохиоллын тасаг', 'Ганбаатар', 4, 0],
-    ['2941', 'Дохиоллын тасаг', 'Сарантуяа', 7, 1], ['8356', 'Засварын тасаг', 'Төмөрбаатар', 12, 0], ['6172', 'Засварын тасаг', 'Нарантуяа', 17, 1],
-    ['5408', 'Холбооны тасаг', 'Энхжаргал', 9, 1], ['1793', 'Дохиоллын тасаг', 'Мөнх-Очир', 14, 1]
-  ].map(([c, d, n, t, ue]) => ({ c, d, n, t, ue: !!ue }));
+  // Without a Sheet, the guest list comes from assets/admin.enc.json, which opens only with the admin password.
+  let DEMO = null;
+  async function openAdminList(p) {
+    const d = await (await fetch('assets/admin.enc.json', { cache: 'no-cache' })).json();
+    const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+    const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: unhex(d.salt), iterations: d.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    try { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(d.iv) }, key, unb64(d.ct)))); }
+    catch (e) { return null; }
+  }
 
   const LS = { pass: 'mu26_pass', queue: 'mu26_queue', demo: 'mu26_demo_db', dev: 'mu26_device' };
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
@@ -31,14 +36,15 @@
     } finally { clearTimeout(to); }
   }
 
-  function demo(a, b) {
+  async function demo(a, b) {
+    if (!DEMO) DEMO = await openAdminList(pass);
+    if (!DEMO) throw Object.assign(new Error('auth'), { auth: true });
     const db = get(LS.demo, { arrivals: {}, winners: [] });
-    if (pass !== DEMO_PASS) return Promise.reject(Object.assign(new Error('auth'), { auth: true }));
-    if (a === 'checkin') { const first = !db.arrivals[b.c]; if (first) db.arrivals[b.c] = b.at || Date.now(); set(LS.demo, db); return Promise.resolve({ ok: true, first }); }
+    if (a === 'checkin') { const first = !db.arrivals[b.c]; if (first) db.arrivals[b.c] = b.at || Date.now(); set(LS.demo, db); return { ok: true, first }; }
     if (a === 'undo') { delete db.arrivals[b.c]; set(LS.demo, db); }
     if (a === 'win' && !db.winners.some(w => w.c === b.c)) { db.winners.push({ c: b.c, at: Date.now() }); set(LS.demo, db); }
     if (a === 'resetwin') { db.winners = []; set(LS.demo, db); }
-    return Promise.resolve({ ok: true, guests: DEMO, arrivals: db.arrivals, winners: db.winners });
+    return { ok: true, guests: DEMO, arrivals: db.arrivals, winners: db.winners };
   }
 
   // Check-ins are queued on the device first, so a dropped connection never loses one.
@@ -63,13 +69,13 @@
     get device() { return get(LS.dev, ''); },
     setDevice(d) { set(LS.dev, d); },
     async login(p, remember) {
-      pass = p;
+      pass = p; DEMO = null;
       try { await call('list'); } catch (e) { pass = ''; if (e.auth) return false; throw e; }
       try { sessionStorage.setItem(LS.pass, p); } catch (e) {}
       if (remember) set(LS.pass, p);
       return true;
     },
-    logout() { pass = ''; try { sessionStorage.removeItem(LS.pass); } catch (e) {} try { localStorage.removeItem(LS.pass); } catch (e) {} },
+    logout() { pass = ''; DEMO = null; try { sessionStorage.removeItem(LS.pass); } catch (e) {} try { localStorage.removeItem(LS.pass); } catch (e) {} },
     check: p => p === pass,
     list: () => call('list'),
     checkin(c) { enqueue({ a: 'checkin', c, at: Date.now(), dev: get(LS.dev, '') }); },

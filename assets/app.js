@@ -98,7 +98,7 @@
   env.addEventListener('click', openEnv);
   env.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnv(); } });
   function card(anim) {
-    $('cName').textContent = guest.name + ' танаа,';
+    $('cName').textContent = guest.name;
     $('cDept').textContent = guest.dept || '';
     $('cCode').textContent = guest.code;
     show('vCard', 'guest');
@@ -119,7 +119,7 @@
     const logged = BACKEND.loggedIn;
     $('loginForm').hidden = logged; $('menu').hidden = !logged;
     if (!logged) {
-      $('loginHint').textContent = BACKEND.mode === 'demo' ? 'Туршилтын горим (Google Sheet холбогдоогүй). Туршилтын нууц үг: demo2026' : 'Админ нууц үгээ оруулна уу.';
+      $('loginHint').textContent = 'Админ нууц үгээ оруулна уу.';
       setTimeout(() => $('pass').focus(), 50);
     } else {
       $('mDot').className = 'dot ' + (BACKEND.mode === 'sheet' ? 'ok' : 'warn');
@@ -188,7 +188,8 @@
     const nm = $('wname'); nm.textContent = '';
     [...g.name].forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch === ' ' ? ' ' : ch; s.style.animationDelay = (0.35 + i * 0.05) + 's'; nm.appendChild(s); });
     $('wtext').textContent = g.msg || 'Шинэ жилийн «Мөнгөн үдэш»-т тавтай морилно уу. Хамтдаа гайхалтай үдшийг өнгөрүүлцгээе.';
-    $('wtab').textContent = g.table || '—';
+    $('wtab').textContent = g.table || '';
+    document.querySelector('.wtable').hidden = !g.table;
     $('mplan').innerHTML = PLAN.svg({ target: g.table, here: true });
     const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
     const w = $('welcome'); w.classList.add('show'); w.setAttribute('aria-hidden', 'false');

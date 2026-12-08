@@ -23,6 +23,12 @@
   let pass = sget(LS.pass);
   const mode = SHEET_URL ? 'sheet' : 'demo';
 
+  // The Sheet keeps only check-ins and winners; names come from the encrypted list, opened with the same password.
+  async function withGuests(r) {
+    if (!DEMO) DEMO = await openAdminList(pass);
+    if (!DEMO) throw Object.assign(new Error('auth'), { auth: true });
+    r.guests = DEMO; return r;
+  }
   async function call(a, body) {
     if (mode === 'demo') return demo(a, body || {});
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
@@ -32,7 +38,7 @@
         : await fetch(SHEET_URL + '?a=' + a + '&p=' + encodeURIComponent(pass) + '&t=' + Date.now(), { signal: ctl.signal });
       const j = await r.json();
       if (!j.ok) throw Object.assign(new Error(j.error || 'error'), { auth: j.error === 'auth' });
-      return j;
+      return a === 'checkin' ? j : withGuests(j);
     } finally { clearTimeout(to); }
   }
 

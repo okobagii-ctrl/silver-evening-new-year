@@ -186,7 +186,13 @@
   const HOLD = 60000;
   function welcome(g) {
     const nm = $('wname'); nm.textContent = '';
-    [...g.name].forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch === ' ' ? ' ' : ch; s.style.animationDelay = (0.35 + i * 0.05) + 's'; nm.appendChild(s); });
+    let li = 0;
+    g.name.split(' ').forEach((word, wi) => {
+      if (wi) nm.appendChild(document.createTextNode(' '));
+      const w = document.createElement('span'); w.className = 'w';
+      [...word].forEach(ch => { const s = document.createElement('span'); s.textContent = ch; s.style.animationDelay = (0.35 + li++ * 0.05) + 's'; w.appendChild(s); });
+      nm.appendChild(w);
+    });
     $('wtext').textContent = g.msg || 'Шинэ жилийн «Мөнгөн үдэш»-т тавтай морилно уу. Хамтдаа гайхалтай үдшийг өнгөрүүлцгээе.';
     $('wtab').textContent = g.table || '';
     document.querySelector('.wtable').hidden = !g.table;

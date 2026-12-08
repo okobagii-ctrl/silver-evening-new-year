@@ -227,8 +227,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .wbough{position:absolute;left:0;right:0;top:-6px;height:110px;pointer-events:none}
 .wk{font:italic 500 clamp(26px,3.4vh,44px)/1.2 CG,Georgia,serif;color:var(--mute);margin:0}
 .wname{font:600 clamp(46px,7.4vh,104px)/1.05 CG,Georgia,serif;color:var(--red);margin:6px 0 0;text-wrap:balance}
-.wname span{display:inline-block;opacity:0;transform:translateY(.4em) scale(.9);filter:blur(4px)}
-.welcome.show .wname span{animation:letter .7s cubic-bezier(.2,.8,.2,1) forwards}
+.wname .w span{display:inline-block;opacity:0;transform:translateY(.4em) scale(.9);filter:blur(4px)}
+.welcome.show .wname .w span{animation:letter .7s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes letter{to{opacity:1;transform:none;filter:none}}
 .wtext{font:500 clamp(20px,2.6vh,32px)/1.45 CG,Georgia,serif;margin:clamp(12px,2vh,24px) auto 0;max-width:30em;text-wrap:pretty;opacity:0;transition:opacity .8s 1.1s}
 .welcome.show .wtext{opacity:1}
@@ -282,3 +282,19 @@ td.n,th.n{text-align:right;white-space:nowrap}
 @media(max-width:860px){.draw{grid-template-columns:1fr;height:auto;padding-top:130px}.wall{max-height:50vh}}
 @media(max-width:700px){body.m-guest .trees,body.m-guest .bank{display:none}}
 .wtable[hidden]{display:none!important}
+/* 32" portrait screen (1080×1920) and other tall displays */
+.kiosk{justify-content:center}
+.wname .w{display:inline-block;white-space:nowrap}
+@media (min-height:1500px) and (orientation:portrait){
+  .kiosk{max-width:1000px;padding:220px 40px 220px}
+  .ktitle{font-size:150px}.khello{font-size:62px}.kask{font-size:38px;margin:56px 0 24px}
+  .digits{gap:22px}.digits span{width:170px;height:210px;font-size:140px;border-radius:20px}
+  .kmsg{font-size:32px}
+  .pad{width:840px;gap:24px;margin-top:40px}.pad button{height:150px;font-size:70px;border-radius:24px}
+  .pad .ok,.pad .del{font-size:44px}
+  .wcard{width:min(100%,1000px);padding:150px 60px 50px}
+  .wk{font-size:58px}.wname{font-size:132px}.wtext{font-size:44px}
+  .wtable span{font-size:34px}.wtable b{font-size:240px}
+  .mini{max-width:920px}.wbtn{min-height:90px;font-size:30px;padding:0 50px}
+  .wbough{height:170px}
+}

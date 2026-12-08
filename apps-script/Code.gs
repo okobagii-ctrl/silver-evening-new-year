@@ -1,6 +1,7 @@
 /**
  * Мөнгөн үдэш — Google Sheet backend (Apps Script web app).
- * Sheets: «Зочид» (Код | Тасаг | Нэр | Ширээ | ҮЭ | Урилга), «Ирц» (Код | Цаг | Төхөөрөмж), «Азтан» (Дараалал | Код | Цаг).
+ * Two sheets are created automatically: «Ирц» (Код | Цаг | Төхөөрөмж) and «Азтан» (Дараалал | Код | Цаг).
+ * Names never come here — the site keeps them encrypted and opens them with the same admin password.
  * Change ADMIN_PASSWORD below before deploying. This file lives only in your Google account.
  */
 const ADMIN_PASSWORD = 'ЭНД-НУУЦ-ҮГЭЭ-БИЧНЭ';
@@ -11,20 +12,16 @@ function sheet_(name, header) {
   if (!sh) { sh = ss.insertSheet(name); sh.appendRow(header); sh.setFrozenRows(1); }
   return sh;
 }
-const G = () => sheet_('Зочид', ['Код', 'Тасаг', 'Нэр', 'Ширээ', 'ҮЭ', 'Урилга']);
 const A = () => sheet_('Ирц', ['Код', 'Цаг', 'Төхөөрөмж']);
 const W = () => sheet_('Азтан', ['Дараалал', 'Код', 'Цаг']);
 const out_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
-const yes_ = v => /^(1|true|тийм|т|yes|y)$/i.test(String(v).trim());
 const code_ = v => String(v).replace(/\D/g, '').padStart(4, '0');
 
 function state_() {
-  const g = G().getDataRange().getValues().slice(1).filter(r => r[0] !== '')
-    .map(r => ({ c: code_(r[0]), d: String(r[1]), n: String(r[2]), t: Number(r[3]) || 0, ue: yes_(r[4]) }));
   const arrivals = {};
   A().getDataRange().getValues().slice(1).forEach(r => { if (r[0] !== '') { const c = code_(r[0]); const t = new Date(r[1]).getTime(); if (!arrivals[c] || t < arrivals[c]) arrivals[c] = t; } });
   const winners = W().getDataRange().getValues().slice(1).filter(r => r[1] !== '').map(r => ({ c: code_(r[1]), at: new Date(r[2]).getTime() }));
-  return { ok: true, guests: g, arrivals, winners };
+  return { ok: true, arrivals, winners };
 }
 
 function doGet(e) {
@@ -59,3 +56,6 @@ function doPost(e) {
     return out_(state_());
   } finally { lock.releaseLock(); }
 }
+
+/** Run once from the editor (▶ Run) to create the two sheets and grant permission. */
+function setup() { A(); W(); }

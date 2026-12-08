@@ -8,7 +8,7 @@
   const TABLES = [];
   for (const [y, n] of ROWS) for (let i = 0; i < n; i++) TABLES.push({ x: 450 - (n - 1) * 46 + i * 92, y });
   const AISLE = { 150: 200, 250: 300, 350: 400 };
-  const BOARD = { x: 494, y: 472 };
+  const BOARD = { x: 494, y: 466 };
 
   const txt = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" ${F} font-size="${o.s || 13}" font-weight="${o.w || 400}" fill="${o.c || '#6b6266'}">${s}</text>`;
   const room = (x, y, w, h, lines, fill = '#eef0f2') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${fill}" stroke="#cfd3d7"/>` +
@@ -29,21 +29,22 @@
       room(2, 70, 76, 84, ['00', 'Ариун', 'цэвэр']) + room(2, 166, 76, 84, ['Тамхины', 'өрөө']) +
       `<path d="M78 100v24M78 196v24" stroke="#fff" stroke-width="4"/>` +
       // foyer
-      `<rect x="120" y="440" width="660" height="110" rx="4" fill="#f7f7f8" stroke="#aeb3b9" stroke-width="1.6"/>` +
-      txt(660, 540, 'Үүдний танхим', { s: 12 }) +
+      `<rect x="120" y="440" width="660" height="130" rx="4" fill="#f7f7f8" stroke="#aeb3b9" stroke-width="1.6"/>` +
+      txt(680, 556, 'Үүдний танхим', { s: 12 }) +
       // hall door (gap) + label
-      `<path d="M382 440h66" stroke="#fff" stroke-width="5"/>` + `<path d="M382 436v8M448 436v8" stroke="#7e0f1c" stroke-width="2"/>` +
+      `<path d="M382 440h66" stroke="#f7f7f8" stroke-width="5"/>` + `<path d="M382 436v8M448 436v8" stroke="#7e0f1c" stroke-width="2"/>` +
       txt(415, 458, 'Танхимын хаалга', { s: 11, c: '#7e0f1c', w: 600 }) +
-      // photo corner: across the foyer, facing the hall door
-      `<rect x="300" y="500" width="230" height="42" rx="3" fill="#f6e7e9" stroke="#e2c4c8"/>` +
-      `<rect x="300" y="540" width="230" height="8" rx="2" fill="#b9bec4"/>` + txt(415, 526, 'Зураг авах булан', { s: 12, c: '#7e0f1c', w: 600 }) +
-      // changing rooms behind it
-      room(300, 548, 115, 66, ['Эрэгтэй', 'хувцас солих']) + room(415, 548, 115, 66, ['Эмэгтэй', 'хувцас солих']) +
-      `<path d="M300 552v20M530 552v20" stroke="#fff" stroke-width="4"/>` +
+      // photo poster across the foyer, facing the hall door
+      `<rect x="300" y="504" width="230" height="30" rx="3" fill="#f6e7e9" stroke="#e2c4c8"/>` + txt(415, 524, 'Зураг авах булан', { s: 12, c: '#7e0f1c', w: 600 }) +
+      `<rect x="300" y="534" width="230" height="7" rx="2" fill="#b9bec4"/>` + txt(415, 562, 'постер', { s: 9, c: '#8f959b' }) +
+      // behind the poster: two doors in the wall — men's first, then women's
+      room(290, 570, 125, 62, ['Эрэгтэй', 'хувцас солих өрөө']) + room(415, 570, 125, 62, ['Эмэгтэй', 'хувцас солих өрөө']) +
+      `<path d="M330 570h22M478 570h22" stroke="#f7f7f8" stroke-width="5"/>` +
+      `<path d="M352 570a22 22 0 0 0-22-22M478 570a22 22 0 0 1 22-22" fill="none" stroke="#a7acb2" stroke-width="1" stroke-dasharray="3 3"/><path d="M330 570v-22M500 570v-22" stroke="#7e0f1c" stroke-width="2"/>` +
       // main entrance on the right
-      `<path d="M780 476v38" stroke="#fff" stroke-width="5"/>` +
-      `<path d="M858 495h-62" stroke="#a3162b" stroke-width="2.4"/><path d="M806 487l-11 8 11 8" fill="none" stroke="#a3162b" stroke-width="2.4" stroke-linejoin="round"/>` +
-      txt(826, 524, 'Гол орц', { s: 12, w: 600, c: '#a3162b' }) +
+      `<path d="M780 474v36" stroke="#f7f7f8" stroke-width="5"/>` +
+      `<path d="M858 492h-62" stroke="#a3162b" stroke-width="2.4"/><path d="M806 484l-11 8 11 8" fill="none" stroke="#a3162b" stroke-width="2.4" stroke-linejoin="round"/>` +
+      txt(826, 520, 'Гол орц', { s: 12, w: 600, c: '#a3162b' }) +
       // welcome board beside the hall door
       `<rect x="${BOARD.x - 12}" y="${BOARD.y - 18}" width="24" height="34" rx="3" fill="#a3162b" stroke="#7e0f1c"/>` +
       `<rect x="${BOARD.x - 8}" y="${BOARD.y - 14}" width="16" height="22" rx="1.5" fill="#fff" opacity=".9"/>` +
@@ -52,7 +53,7 @@
     const t = TABLES[target - 1];
     if (t) {
       const ay = AISLE[t.y];
-      s += `<path class="route" d="M858 495H415V${ay}H${t.x}V${t.y + 27}" fill="none" stroke="#a3162b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 8"/>`;
+      s += `<path class="route" d="M858 492H415V${ay}H${t.x}V${t.y + 27}" fill="none" stroke="#a3162b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 8"/>`;
     }
     TABLES.forEach((p, i) => {
       const on = i + 1 === target, dim = target && !on;

@@ -28,19 +28,23 @@
       `<rect x="78" y="70" width="42" height="270" fill="#f3f4f5" stroke="#dfe1e4"/>` + `<path d="M120 300v26" stroke="#fff" stroke-width="5"/>` +
       room(2, 70, 76, 84, ['00', 'Ариун', 'цэвэр']) + room(2, 166, 76, 84, ['Тамхины', 'өрөө']) +
       `<path d="M78 100v24M78 196v24" stroke="#fff" stroke-width="4"/>` +
-      // foyer
-      `<rect x="120" y="440" width="660" height="130" rx="4" fill="#f7f7f8" stroke="#aeb3b9" stroke-width="1.6"/>` +
-      txt(680, 556, 'Үүдний танхим', { s: 12 }) +
+      // foyer (the changing rooms sit inside it, behind the photo poster)
+      `<rect x="120" y="440" width="660" height="190" rx="4" fill="#f7f7f8" stroke="#aeb3b9" stroke-width="1.6"/>` +
+      txt(690, 560, 'Үүдний танхим', { s: 12 }) +
       // hall door (gap) + label
       `<path d="M382 440h66" stroke="#f7f7f8" stroke-width="5"/>` + `<path d="M382 436v8M448 436v8" stroke="#7e0f1c" stroke-width="2"/>` +
       txt(415, 458, 'Танхимын хаалга', { s: 11, c: '#7e0f1c', w: 600 }) +
-      // photo poster across the foyer, facing the hall door
-      `<rect x="300" y="504" width="230" height="30" rx="3" fill="#f6e7e9" stroke="#e2c4c8"/>` + txt(415, 524, 'Зураг авах булан', { s: 12, c: '#7e0f1c', w: 600 }) +
-      `<rect x="300" y="534" width="230" height="7" rx="2" fill="#b9bec4"/>` + txt(415, 562, 'постер', { s: 9, c: '#8f959b' }) +
-      // behind the poster: two doors in the wall — men's first, then women's
-      room(290, 570, 125, 62, ['Эрэгтэй', 'хувцас солих өрөө']) + room(415, 570, 125, 62, ['Эмэгтэй', 'хувцас солих өрөө']) +
-      `<path d="M330 570h22M478 570h22" stroke="#f7f7f8" stroke-width="5"/>` +
-      `<path d="M352 570a22 22 0 0 0-22-22M478 570a22 22 0 0 1 22-22" fill="none" stroke="#a7acb2" stroke-width="1" stroke-dasharray="3 3"/><path d="M330 570v-22M500 570v-22" stroke="#7e0f1c" stroke-width="2"/>` +
+      // 1) photo poster, facing the hall door
+      `<rect x="300" y="500" width="230" height="30" rx="3" fill="#f6e7e9" stroke="#e2c4c8"/>` + txt(415, 520, 'Зураг авах булан', { s: 12, c: '#7e0f1c', w: 600 }) +
+      `<rect x="300" y="530" width="230" height="6" rx="2" fill="#b9bec4"/>` +
+      // 2) behind it: partition wall, then two separate rooms — men's, then women's
+      `<rect x="290" y="548" width="250" height="82" fill="#eef0f2"/>` +
+      `<path d="M290 548H540M415 548V630" stroke="#8f959b" stroke-width="3"/>` +
+      `<path d="M290 548v82M540 548v82" stroke="#8f959b" stroke-width="3"/>` +
+      `<path d="M290 560v24M540 560v24" stroke="#eef0f2" stroke-width="4"/>` +
+      `<path d="M290 560a24 24 0 0 0-24 24M540 560a24 24 0 0 1 24 24" fill="none" stroke="#a7acb2" stroke-width="1" stroke-dasharray="3 3"/><path d="M290 560h-24M540 560h24" stroke="#7e0f1c" stroke-width="2"/>` +
+      txt(352, 586, 'Эрэгтэй', { s: 12, w: 600, c: '#4a4246' }) + txt(352, 602, 'хувцас солих өрөө', { s: 11 }) +
+      txt(478, 586, 'Эмэгтэй', { s: 12, w: 600, c: '#4a4246' }) + txt(478, 602, 'хувцас солих өрөө', { s: 11 }) +
       // main entrance on the right
       `<path d="M780 474v36" stroke="#f7f7f8" stroke-width="5"/>` +
       `<path d="M858 492h-62" stroke="#a3162b" stroke-width="2.4"/><path d="M806 484l-11 8 11 8" fill="none" stroke="#a3162b" stroke-width="2.4" stroke-linejoin="round"/>` +

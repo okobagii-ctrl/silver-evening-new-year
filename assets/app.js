@@ -131,9 +131,14 @@
     e.preventDefault(); const err = $('loginErr'); err.textContent = 'Шалгаж байна…';
     try {
       const ok = await BACKEND.login($('pass').value, $('remember').checked);
-      if (!ok) { err.textContent = 'Нууц үг буруу байна.'; return; }
+      if (ok !== true) {
+        err.textContent = ok === 'sheet'
+          ? 'Google Sheet нууц үгийг хүлээж авсангүй: Apps Script-ийн ADMIN_PASSWORD өөр байна, эсвэл засварын дараа шинэ хувилбар (New version) нийтлээгүй байна.'
+          : 'Нууц үг буруу байна.';
+        return;
+      }
       err.textContent = ''; $('pass').value = ''; adminView();
-    } catch (x) { err.textContent = 'Холбогдож чадсангүй. Интернэтээ шалгана уу.'; }
+    } catch (x) { err.textContent = 'Google Sheet-тэй холбогдож чадсангүй (' + (x.message || 'алдаа') + '). Deploy хийхдээ «Who has access: Anyone» сонгосон эсэхийг шалгана уу.'; }
   });
   $('logout').addEventListener('click', () => { BACKEND.logout(); lsSet('mu26_board', null); adminView(); });
   $('toSite').addEventListener('click', e => { e.preventDefault(); lsSet('mu26_board', null); history.pushState('', '', location.pathname); current = ''; route(); });

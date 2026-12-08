@@ -26,7 +26,7 @@
   // The Sheet keeps only check-ins and winners; names come from the encrypted list, opened with the same password.
   async function withGuests(r) {
     if (!DEMO) DEMO = await openAdminList(pass);
-    if (!DEMO) throw Object.assign(new Error('auth'), { auth: true });
+    if (!DEMO) throw Object.assign(new Error('auth'), { auth: true, src: 'list' });
     r.guests = DEMO; return r;
   }
   async function call(a, body) {
@@ -37,7 +37,7 @@
         ? await fetch(SHEET_URL, { method: 'POST', body: JSON.stringify(Object.assign({ a, p: pass }, body)), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl.signal })
         : await fetch(SHEET_URL + '?a=' + a + '&p=' + encodeURIComponent(pass) + '&t=' + Date.now(), { signal: ctl.signal });
       const j = await r.json();
-      if (!j.ok) throw Object.assign(new Error(j.error || 'error'), { auth: j.error === 'auth' });
+      if (!j.ok) throw Object.assign(new Error(j.error || 'error'), { auth: j.error === 'auth', src: 'sheet' });
       return a === 'checkin' ? j : withGuests(j);
     } finally { clearTimeout(to); }
   }
@@ -76,7 +76,7 @@
     setDevice(d) { set(LS.dev, d); },
     async login(p, remember) {
       pass = p; DEMO = null;
-      try { await call('list'); } catch (e) { pass = ''; if (e.auth) return false; throw e; }
+      try { await call('list'); } catch (e) { pass = ''; DEMO = null; if (e.auth) return e.src || 'list'; throw e; }
       try { sessionStorage.setItem(LS.pass, p); } catch (e) {}
       if (remember) set(LS.pass, p);
       return true;

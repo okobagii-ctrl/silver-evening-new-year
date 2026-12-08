@@ -3,95 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мөнгөн үдэш · Дэлгэрэнгүй мэдээлэл</title>
-<meta name="description" content="Дохиолол холбооны II анги — шинэ жилийн «Мөнгөн үдэш» баярын үдэшлэг. 2026.12.24, 18:00, Sonne Plaza 5 давхар, B event hall.">
+<title>Мөнгөн үдэш · Дохиолол холбооны II анги</title>
+<meta name="description" content="Шинэ жилийн «Мөнгөн үдэш» баярын үдэшлэг — 2026.12.24, 18:00, Sonne Plaza 5 давхар, B event hall. Урилгын кодоо оруулж урилгаа нээнэ үү.">
 <meta name="theme-color" content="#7e0f1c">
 <link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/base.css">
-<style>
-.garl{position:absolute;left:0;right:0;top:0;z-index:1;pointer-events:none}
-.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:130px 18px clamp(150px,22vw,230px);overflow:hidden}
-.hero>*{position:relative;z-index:2}
-.hero>.garl,.hero>.trees,.hero>.bank{position:absolute}
-.bank{left:0;right:0;bottom:-1px;z-index:1;width:100%;height:clamp(60px,9vw,110px);display:block}
-.chip{background:#fff;border-radius:999px;padding:7px 16px;display:inline-flex;box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
-.chip img{height:40px;width:auto;display:block}
-.title{font:500 clamp(58px,13vw,120px)/1 CG,Georgia,serif;margin:22px 0 0;letter-spacing:-.5px}
-.sub{font:italic 500 clamp(20px,3.6vw,28px)/1.3 CG,Georgia,serif;margin:8px 0 0;color:#f6e6e8}
-.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:18px 0 0;font-size:16px;color:#fbeef0}
-.meta b{color:#fff;font-weight:600}
-.trees{inset:auto 0 clamp(14px,2.4vw,34px) 0;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;padding:0 2vw}
-.trees svg{width:clamp(110px,20vw,220px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
-.trees svg.s{width:clamp(80px,13vw,150px);margin-left:-4vw}
-.trees .r{display:flex;align-items:flex-end;flex-direction:row-reverse}.trees .r svg.s{margin-left:0;margin-right:-4vw}
-.trees .l{display:flex;align-items:flex-end}
-@media(max-width:600px){.trees svg{width:96px}.trees svg.s{width:66px}}
-</style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
-<body class="night">
-<canvas class="fx" id="fx" aria-hidden="true"></canvas>
+<body class="night m-guest">
+<div class="fxwrap" aria-hidden="true">
+  <div class="bokeh" id="bokeh"></div>
+  <canvas class="fx" id="fx"></canvas>
+  <div class="rays" id="rays"></div>
+  <svg class="bank" viewBox="0 0 1440 56" preserveAspectRatio="none"><path d="M0 30C200 8 380 40 600 26s420-22 600 4 200 6 240-6V56H0Z" fill="#fff" opacity=".93"/></svg>
+  <div class="trees"><div id="tl"></div><div id="tr"></div></div>
+</div>
+<button class="sndbtn" id="snd" type="button" aria-label="Дуу"></button>
 
-<header class="hero">
-  <div class="garl" id="garl"></div>
-  <span class="chip"><img src="assets/logo.png" alt="Дохиолол холбооны II анги"></span>
-  <h1 class="title foil">Мөнгөн үдэш</h1>
-  <p class="sub">Шинэ жилийн баярын үдэшлэг</p>
-  <p class="meta"><span><b>12 сарын 24, Пүрэв</b> · 18:00</span><span>Sonne Plaza, 5 давхар · B event hall</span></p>
-
-<style>
-.count{margin:30px auto 0;width:min(100%,560px)}
-.count h2{font:500 15px/1.3 IN,sans-serif;margin:0 0 12px;color:#f6e6e8}
-.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.cell{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:12px 4px 10px;backdrop-filter:blur(3px)}
-.cell b{display:block;font:600 clamp(36px,8vw,56px)/1 CG,Georgia,serif;color:#fff}
-.cell span{display:block;font-size:13px;color:#f3dfe2;margin-top:4px}
-.total{margin:12px 0 0;font-size:15px;color:#fbeef0}.total b{font-size:20px;color:#fff}
-</style>
-  <section class="count" aria-label="Үдэшлэг хүртэлх хугацаа">
-    <h2 id="ctitle">Үдэшлэг эхлэхэд</h2>
-    <div class="cells" id="cells">
-      <div class="cell"><b id="cd">–</b><span>хоног</span></div>
-      <div class="cell"><b id="ch">–</b><span>цаг</span></div>
-      <div class="cell"><b id="cm">–</b><span>минут</span></div>
-      <div class="cell"><b id="cs">–</b><span>секунд</span></div>
+<!-- ── Guest: code gate ───────────────────────────── -->
+<section class="view" id="vGate" aria-label="Урилгын код">
+  <div class="garl" id="garlGate"></div>
+  <div class="gate">
+    <span class="chip"><img src="assets/logo.png" alt="Дохиолол холбооны II анги"></span>
+    <h1 class="gtitle foil">Мөнгөн үдэш</h1>
+    <p class="gsub">Шинэ жилийн баярын үдэшлэг</p>
+    <p class="gmeta"><span><b>12 сарын 24, Пүрэв</b> · 18:00</span><span>Sonne Plaza, 5 давхар · B event hall</span></p>
+    <form class="key" id="keyForm" autocomplete="off">
+      <label for="codeIn">Урилгын кодоо оруулна уу</label>
+      <small>Тасгаасаа авсан 4 оронтой код</small>
+      <input id="codeIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" aria-describedby="codeErr" autocomplete="one-time-code">
+      <button class="btn" type="submit" id="codeGo">Урилгаа нээх</button>
+      <p class="err" id="codeErr" role="alert"></p>
+    </form>
+    <div class="count" aria-label="Үдэшлэг хүртэлх хугацаа">
+      <p id="ctitle">Үдэшлэг эхлэхэд</p>
+      <div class="cells" id="cells">
+        <div class="cell"><b id="cd">–</b><span>хоног</span></div><div class="cell"><b id="ch">–</b><span>цаг</span></div>
+        <div class="cell"><b id="cm">–</b><span>минут</span></div><div class="cell"><b id="cs">–</b><span>секунд</span></div>
+      </div>
+      <p class="total" id="total"></p>
     </div>
-    <p class="total" id="total"></p>
-  </section>
+    <a class="more" href="#info" id="toInfo">Ерөнхий мэдээлэл үзэх ↓</a>
+  </div>
+</section>
 
-<style>
-.remind{display:flex;gap:16px;align-items:center;text-align:left;margin:26px auto 0;width:min(100%,560px);background:#fff;color:var(--ink);border-radius:12px;padding:16px 18px;box-shadow:0 20px 40px -18px rgba(0,0,0,.55)}
-.remind .ic{flex:none;width:52px;height:64px;border-radius:7px;background:var(--red2);display:grid;place-items:center;color:#fff;font:600 18px/1 CG,serif;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #e2c4c8}
-.remind p{margin:0;font-size:15px;line-height:1.5}.remind b{color:var(--red)}
-</style>
-  <aside class="remind">
-    <div class="ic" aria-hidden="true">123</div>
-    <p><b>Ирцээ бүртгүүлэхээ мартуузай.</b> Танхимын хаалганы хажууд байрлах угтах самбарт урилгын дугаараа оруулна уу. Самбар таны ширээг зааж өгнө.</p>
-  </aside>
-  <svg class="bank" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C160 20 300 70 460 52S760 18 940 46s320 30 500-6V110H0Z" fill="#fff"/><path d="M0 60C160 20 300 70 460 52S760 18 940 46s320 30 500-6" fill="none" stroke="#dfe3e7" stroke-width="2"/></svg>
-  <div class="trees" aria-hidden="true"><div class="l" id="tl"></div><div class="r" id="tr"></div></div>
-</header>
+<!-- ── Guest: envelope ────────────────────────────── -->
+<section class="view" id="vEnv" hidden aria-label="Урилга">
+  <div class="garl" id="garlEnv"></div>
+  <div class="stage">
+    <div class="env" id="env" role="button" tabindex="0" aria-label="Урилгаа нээх">
+      <div class="back"></div>
+      <div class="inner" aria-hidden="true"><span>Мөнгөн үдэш</span></div>
+      <svg class="front" viewBox="0 0 440 310" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8172c"/><stop offset="1" stop-color="#7e0f1c"/></linearGradient></defs>
+        <path d="M0 8Q0 0 8 0L220 175 432 0Q440 0 440 8V302Q440 310 432 310H8Q0 310 0 302Z" fill="url(#pf)"/>
+        <path d="M2 304L190 158M438 304L250 158" stroke="#c9cdd2" stroke-width="1.2" opacity=".6"/>
+        <path d="M14 296H426" stroke="#c9cdd2" stroke-width=".8" opacity=".5"/>
+      </svg>
+      <div class="flap"><svg viewBox="0 0 440 180" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="ff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b51a30"/><stop offset="1" stop-color="#94121f"/></linearGradient></defs>
+        <path d="M0 8Q0 0 8 0H432Q440 0 440 8L232 172Q220 182 208 172Z" fill="url(#ff)"/>
+        <path d="M6 6L214 166Q220 171 226 166L434 6" fill="none" stroke="#e3e6e9" stroke-width="1.4" opacity=".75"/></svg></div>
+      <div class="seal" aria-hidden="true"><svg viewBox="-10 -10 20 20"><g stroke="#7e0f1c" stroke-width="1.1" stroke-linecap="round" fill="none"><path d="M0-8V8M-6.9-4 6.9 4M-6.9 4 6.9-4"/><path d="M-2-6 0-4 2-6M-2 6 0 4 2 6"/></g></svg></div>
+      <div class="label"><small>Шинэ жилийн урилга</small><b id="envName"></b></div>
+      <div class="tap"><span class="btn">✦ Урилгаа нээх</span></div>
+    </div>
+  </div>
+</section>
 
-<style>
-.paper{position:relative;z-index:2;background:#fff;color:var(--ink)}
-.band{padding:clamp(44px,7vw,80px) max(5vw,18px)}
-.wrap{max-width:880px;margin:0 auto}
-.kick{font-size:14px;color:var(--red2);font-weight:500;margin:0 0 4px}
-h2.h{font:500 clamp(32px,5vw,42px)/1.1 CG,Georgia,serif;margin:0 0 6px;text-wrap:balance}
-.greet{max-width:640px;margin:0 auto;text-align:center}
-.greet p{font:500 clamp(20px,3vw,24px)/1.55 CG,Georgia,serif;margin:0 0 14px}
-.greet .sig{font:14px/1.5 IN,sans-serif;color:var(--mute);margin-top:18px}
-.orn{display:block;width:120px;margin:0 auto 18px}
-.alt{background:#f6f6f7;border-block:1px solid #ececee}
-.prog{list-style:none;margin:22px 0 0;padding:0;max-width:640px}
-.prog li{display:grid;grid-template-columns:118px 1fr;gap:18px;padding:16px 0;border-top:1px solid var(--line)}
-.prog li:last-child{border-bottom:1px solid var(--line)}
-.prog .t{font:600 24px/1.2 CG,Georgia,serif;color:var(--red);white-space:nowrap}
-.prog .t.s{font-size:18px;padding-top:3px}
-.prog b{font-weight:600;display:block}.prog span{color:var(--mute);font-size:15px}
-.soon{font-size:14px;color:var(--mute);margin:14px 0 0}
-</style>
-<main class="paper">
+<!-- ── Guest: invitation card ─────────────────────── -->
+<section class="view" id="vCard" hidden aria-label="Таны урилга">
+  <div class="garl" id="garlCard"></div>
+  <div class="cardwrap">
+    <article class="icard" id="icard">
+      <div class="bough" id="bough" aria-hidden="true"></div>
+      <img class="logo" src="assets/logo.png" alt="Дохиолол холбооны II анги">
+      <p class="dear">Эрхэм</p>
+      <p class="name" id="cName"></p>
+      <p class="dept" id="cDept"></p>
+      <svg class="arcs" viewBox="0 0 340 150" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#c3c7cc" stop-opacity="0"/><stop offset=".5" stop-color="#a2a8ae"/><stop offset="1" stop-color="#c3c7cc" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#sg)" stroke-width="1"><path d="M110 150a60 60 0 0 1 120 0"/><path d="M80 150a90 90 0 0 1 180 0"/><path d="M50 150a120 120 0 0 1 240 0"/><path d="M20 150a150 150 0 0 1 300 0" stroke-width=".7"/></g></svg>
+      <h1 class="ititle foil-d">Мөнгөн үдэш</h1>
+      <p class="isub">Шинэ жилийн баярын үдэшлэгт хүндэтгэн урьж байна</p>
+      <div class="rule" aria-hidden="true"></div>
+      <div class="when"><div class="d">24</div><div class="v" aria-hidden="true"></div><div class="l"><b>12 сарын 24, Пүрэв</b>18:00 цагт</div></div>
+      <p class="where"><b>B event hall</b><small>Sonne Plaza, 5 давхар</small></p>
+      <div class="stub">
+        <div class="code"><span>Таны урилгын код</span><b id="cCode"></b><em>Танхимын хаалганы хажуудах угтах самбарт энэ кодоо оруулж ирцээ бүртгүүлнэ үү</em></div>
+        <div class="qrb"><div class="q" id="qr" role="img" aria-label="Сайтын QR код"></div><small>Дэлгэрэнгүй мэдээлэл</small></div>
+      </div>
+    </article>
+    <div class="acts">
+      <a class="btn ghost" href="#info">Дэлгэрэнгүй мэдээлэл ↓</a>
+      <button class="btn ghost" type="button" id="replay">↺ Дахин нээх</button>
+      <button class="btn ghost" type="button" id="other">Өөр код</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── Details ─────────────────────────────────────── -->
+<main id="info">
   <section class="band" aria-label="Мэндчилгээ">
     <div class="greet">
       <svg class="orn" viewBox="0 0 120 24" aria-hidden="true"><path d="M0 12h46M74 12h46" stroke="#b9bec4"/><path d="M60 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#a3162b"/></svg>
@@ -100,29 +111,17 @@ h2.h{font:500 clamp(32px,5vw,42px)/1.1 CG,Georgia,serif;margin:0 0 6px;text-wrap
       <p class="sig">Хүндэтгэсэн,<br>Дохиолол холбооны II анги</p>
     </div>
   </section>
-
   <section class="band alt" id="programme">
     <div class="wrap">
       <p class="kick">Хөтөлбөр</p>
       <h2 class="h">Үдшийн хөтөлбөр</h2>
       <ol class="prog">
-        <li><div class="t">18:00</div><div><b>Зочдыг угтах</b><span>Угтах самбарт урилгын дугаараа оруулж ирцээ бүртгүүлэх, ширээгээ мэдэх · зураг авахуулах булан</span></div></li>
-        <li><div class="t s">Үдшийн турш</div><div><b>10 мөнгөн шагналын сугалаа</b><span>ҮЭ-ийн гишүүдийн урилгын дугаараас тодруулна</span></div></li>
+        <li><div class="t">18:00</div><div><b>Зочдыг угтах</b><span>Угтах самбарт урилгын кодоо оруулж ирцээ бүртгүүлэх, ширээгээ мэдэх · зураг авахуулах булан</span></div></li>
+        <li><div class="t s">Үдшийн турш</div><div><b>10 мөнгөн шагналын сугалаа</b><span>ҮЭ-ийн гишүүдийн дундаас тодруулна</span></div></li>
       </ol>
       <p class="soon">Дэлгэрэнгүй хөтөлбөрийг удахгүй энд нэмнэ.</p>
     </div>
   </section>
-
-<style>
-.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:22px}
-.fig{border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden;margin:0}
-.fig svg{display:block;width:100%;height:auto}
-.addr{font-size:17px;margin:0 0 6px}.addr small{display:block;color:var(--mute);font-size:15px;margin-top:6px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.btn.line:focus-visible{outline-color:var(--ink)}
-.note{font-size:13px;color:var(--mute);margin:8px 0 0}
-@media(max-width:640px){.two{grid-template-columns:1fr}}
-</style>
   <section class="band" id="map">
     <div class="wrap">
       <p class="kick">Байршил</p>
@@ -149,79 +148,147 @@ h2.h{font:500 clamp(32px,5vw,42px)/1.1 CG,Georgia,serif;margin:0 0 6px;text-wrap
             <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Sonne%20Plaza%20Ulaanbaatar" target="_blank" rel="noopener">Google Maps-д нээх</a>
             <button class="btn line" id="copy" type="button">Хаяг хуулах</button>
           </div>
-          <p class="note">Зураг нь схем бөгөөд масштабгүй.</p>
         </div>
       </div>
     </div>
   </section>
-
-<style>
-.plan{margin-top:22px;overflow-x:auto}
-.swipe{display:none;font-size:13px;color:var(--mute);margin:8px 0 0}
-@media(max-width:600px){.plan svg{width:720px!important;max-width:none}.swipe{display:block}}
-.callout{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;padding:14px 16px;border-radius:8px;background:#fbf1f2;border:1px solid #efd3d7;font-size:15px}
-.callout b{color:var(--red)}
-.route{animation:walk 1s linear infinite}@keyframes walk{to{stroke-dashoffset:-17}}
-.ring{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-out infinite}@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(1.8);opacity:0}}
-</style>
   <section class="band alt" id="hall">
     <div class="wrap">
-      <p class="kick">Заалны зохион байгуулалт</p>
       <h2 class="h">Үдэшлэгийн танхим</h2>
       <figure class="fig plan" id="plan"></figure>
       <p class="swipe">Схемийг хажуу тийш гүйлгэж харна уу →</p>
-      <p class="callout"><span><b>Угтах самбар</b> танхимын хаалганы хажууд байрлана. Урилгын дугаараа оруулж ирцээ бүртгүүлэхэд таны нэр, ширээний дугаар болон ширээ рүү очих зам дэлгэцэнд гарна.</span></p>
-      <p class="note">Схем нь ойролцоо. Ширээ 17 орчим, нэг ширээнд 10 орчим хүн.</p>
+      <p class="callout"><b>Угтах самбар</b> танхимын хаалганы хажууд байрлана. Урилгын кодоо оруулж ирцээ бүртгүүлэхэд таны мэндчилгээ, ширээний дугаар болон ширээ рүү очих зам дэлгэцэнд гарна.</p>
     </div>
   </section>
-
-<style>
-.foot{background:var(--red);color:#f3e9ea;text-align:center;font-size:14px;position:relative;z-index:2}
-.foot .serif{font-size:28px;color:#fff;margin:0 0 4px}
-</style>
   <footer class="band foot">
     <p class="serif">Шинэ оны мэнд хүргэе</p>
     <p style="margin:0">Дохиолол холбооны II анги · 2026.12.24</p>
+    <a class="adm" href="#admin">Админ</a>
   </footer>
 </main>
 
+<!-- ── Admin ───────────────────────────────────────── -->
+<section class="view admin" id="vAdmin" hidden aria-label="Админ">
+  <header class="atop"><div class="in"><div><h1>Админ</h1><p>Мөнгөн үдэш · 2026.12.24</p></div><a href="#" id="toSite">← Сайт руу</a></div></header>
+  <div class="abody">
+    <form class="login" id="loginForm" hidden>
+      <h2>Нэвтрэх</h2>
+      <p id="loginHint">Админ нууц үгээ оруулна уу.</p>
+      <input class="inp" id="pass" type="password" autocomplete="current-password" aria-label="Нууц үг" placeholder="Нууц үг">
+      <label class="chk"><input type="checkbox" id="remember"> Энэ төхөөрөмж дээр сануулах (угтах дэлгэц, тайзны ноутбук)</label>
+      <button class="btn" type="submit" style="width:100%">Нэвтрэх</button>
+      <p class="aerr" id="loginErr" role="alert"></p>
+    </form>
+    <div id="menu" hidden>
+      <div class="menu">
+        <div class="tile"><h3>Угтах самбар</h3><p>Үүдний дэлгэцийг самбарын горимд шилжүүлнэ. Аль дэлгэц болохыг сонгоно уу.</p>
+          <div class="row"><button class="btn" type="button" data-board="Дэлгэц 1">Дэлгэц 1</button><button class="btn" type="button" data-board="Дэлгэц 2">Дэлгэц 2</button></div></div>
+        <div class="tile"><h3>Ирц</h3><p>Хэн ирсэн, ирээгүйг ширээ тус бүрээр харах, гараар засах, CSV татах.</p>
+          <div class="row"><a class="btn" href="#attendance">Ирц харах</a></div></div>
+        <div class="tile"><h3>Азтан шалгаруулах</h3><p>10 мөнгөн шагнал — ҮЭ-ийн гишүүдийн дундаас. Тайзны дэлгэц дээр нээнэ үү.</p>
+          <div class="row"><a class="btn" href="#draw">Сугалаа нээх</a></div></div>
+      </div>
+      <p class="status"><span><span class="dot" id="mDot"></span><span id="mMode"></span></span><span id="mPend"></span><button class="rb" type="button" id="logout">Гарах</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Attendance ─────────────────────────────────── -->
+<section class="view admin" id="vAtt" hidden aria-label="Ирц">
+  <header class="atop"><div class="in"><div><h1>Ирцийн бүртгэл</h1><p id="aSrc">Мөнгөн үдэш</p></div><a href="#admin">← Админ</a></div></header>
+  <div class="abody">
+    <section class="stats" aria-label="Тойм">
+      <div class="stat"><b id="sIn">0</b><span>ирсэн</span></div><div class="stat"><b id="sOut">0</b><span>ирээгүй</span></div><div class="stat"><b id="sAll">0</b><span>нийт урилга</span></div>
+    </section>
+    <div class="meter" aria-hidden="true"><i id="aBar" style="width:0"></i></div>
+    <div class="tables" id="aTables"></div>
+    <div class="tools">
+      <input class="inp" id="aQ" type="search" placeholder="Нэр, тасаг эсвэл кодоор хайх" aria-label="Хайх">
+      <div class="seg" role="group" aria-label="Шүүлтүүр"><button type="button" data-f="all" aria-pressed="true">Бүгд</button><button type="button" data-f="in" aria-pressed="false">Ирсэн</button><button type="button" data-f="out" aria-pressed="false">Ирээгүй</button></div>
+      <button class="btn" type="button" id="aCsv">CSV татах</button>
+    </div>
+    <div class="tcard"><table class="stack"><thead><tr><th class="n">Код</th><th>Нэр</th><th>Тасаг</th><th class="n">Ширээ</th><th>Төлөв</th><th></th></tr></thead><tbody id="aRows"></tbody></table></div>
+    <p class="status" id="aNote"></p>
+  </div>
+</section>
+
+<!-- ── Board ──────────────────────────────────────── -->
+<section class="view" id="vBoard" hidden aria-label="Угтах самбар">
+  <div class="garl" id="garlBoard"></div>
+  <button class="lock" id="lock" type="button" aria-label="Админ">⚙</button>
+  <main class="kiosk">
+    <h1 class="ktitle foil">Мөнгөн үдэш</h1>
+    <p class="khello">Тавтай морилно уу</p>
+    <p class="kask">Урилгын кодоо оруулж ирцээ бүртгүүлнэ үү</p>
+    <div class="digits" id="digits" aria-live="polite"><span></span><span></span><span></span><span></span></div>
+    <p class="kmsg" id="kmsg"></p>
+    <div class="pad" id="pad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" class="del" data-k="del" aria-label="Устгах">⌫</button><button type="button" data-k="0">0</button><button type="button" class="ok" data-k="ok">Болсон</button>
+    </div>
+  </main>
+  <div class="flash" id="flash"></div>
+  <section class="welcome" id="welcome" aria-live="assertive" aria-hidden="true">
+    <div class="wcard">
+      <div class="wbough" id="wbough" aria-hidden="true"></div>
+      <p class="wk">Тавтай морил,</p>
+      <p class="wname" id="wname"></p>
+      <p class="wtext" id="wtext"></p>
+      <div class="wrule" aria-hidden="true"></div>
+      <div class="wtable"><span>Таны<br>ширээ</span><b id="wtab"></b></div>
+      <div class="mini" id="mplan"></div>
+      <button class="btn wbtn" id="wok" type="button">← Код оруулах руу буцах</button>
+      <div class="bar" id="wbar"></div>
+    </div>
+  </section>
+</section>
+
+<!-- ── Draw ───────────────────────────────────────── -->
+<section class="view" id="vDraw" hidden aria-label="Азтан шалгаруулах">
+  <div class="garl" id="garlDraw"></div>
+  <div class="draw">
+    <div class="dmain">
+      <div class="dhead">
+        <div><p class="dprize" id="dPrize"></p><h1 class="dtitle foil">10 мөнгөн шагнал</h1></div>
+      </div>
+      <div class="wall" id="wall" aria-label="Оролцогчид"></div>
+      <div class="dctl"><button class="btn go" id="dGo" type="button">✦ Азтанг тодруулах</button><span class="dhint" id="dHint"></span></div>
+    </div>
+    <aside class="side">
+      <h2>Азтангууд</h2>
+      <ol id="dList"></ol>
+      <div class="ctl"><a href="#admin">← Админ</a><button type="button" id="dReset">Сугалааг шинээр эхлүүлэх</button></div>
+    </aside>
+  </div>
+  <section class="winner" id="winner" aria-live="assertive" aria-hidden="true">
+    <div class="wbox">
+      <div class="wbough" id="dbough" aria-hidden="true"></div>
+      <p class="p" id="wP"></p>
+      <p class="cg">Баяр хүргэе!</p>
+      <p class="wn" id="wN"></p>
+      <p class="wd" id="wD"></p>
+      <p class="wc" id="wC"></p>
+      <button class="btn wbtn" id="wClose" type="button">Үргэлжлүүлэх</button>
+    </div>
+  </section>
+</section>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <form class="box" id="dlgForm"><h3 id="dlgT">Админ нууц үг</h3>
+    <input class="inp" id="dlgPass" type="password" autocomplete="current-password" aria-label="Нууц үг" placeholder="Нууц үг">
+    <p class="aerr" id="dlgErr"></p>
+    <div class="row"><button class="btn" type="submit">Нэвтрэх</button><button class="btn line" type="button" id="dlgNo">Болих</button></div>
+  </form>
+</div>
+
+<script src="assets/qrcode.js"></script>
 <script src="assets/fx.js"></script>
+<script src="assets/sound.js"></script>
 <script src="assets/plan.js"></script>
-<script>
-{
-  FX.snow(document.getElementById('fx'));
-  FX.garland(document.getElementById('garl'));
-  document.getElementById('tl').innerHTML = FX.tree() + FX.tree({ cls: 's', baubles: false });
-  document.getElementById('tr').innerHTML = FX.tree() + FX.tree({ cls: 's', baubles: false });
-  document.getElementById('plan').innerHTML = PLAN.svg({ callout: true });
-
-  // Countdown to 2026-12-24 18:00 Ulaanbaatar (UTC+8)
-  const START = Date.UTC(2026, 11, 24, 10, 0, 0);
-  const $ = id => document.getElementById(id);
-  const pad = n => String(n).padStart(2, '0');
-  function tick() {
-    const ms = START - Date.now();
-    if (ms <= 0) {
-      $('ctitle').textContent = 'Үдэшлэг эхэллээ — тавтай морил!';
-      $('cells').hidden = true; $('total').textContent = ''; return;
-    }
-    const s = Math.floor(ms / 1000);
-    $('cd').textContent = Math.floor(s / 86400);
-    $('ch').textContent = pad(Math.floor(s % 86400 / 3600));
-    $('cm').textContent = pad(Math.floor(s % 3600 / 60));
-    $('cs').textContent = pad(s % 60);
-    $('total').innerHTML = 'Нийт <b>' + Math.floor(s / 3600).toLocaleString('en-US').replace(/,/g, ' ') + '</b> цаг үлдлээ';
-    setTimeout(tick, 1000 - (Date.now() % 1000));
-  }
-  tick();
-
-  const ADDRESS = 'Sonne Plaza, 5 давхар, B event hall — 3, 4-р хорооллын эцсийн уулзвараас баруун тийш 200 метр';
-  const cp = $('copy');
-  cp.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(ADDRESS); cp.textContent = 'Хуулагдлаа'; } catch (e) { cp.textContent = 'Хуулах боломжгүй'; }
-    setTimeout(() => cp.textContent = 'Хаяг хуулах', 2200);
-  });
-}
-</script>
+<script src="assets/vault.js"></script>
+<script src="assets/backend.js"></script>
+<script src="assets/app.js"></script>
 </body>
 </html>

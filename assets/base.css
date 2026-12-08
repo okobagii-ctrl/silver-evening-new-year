@@ -17,6 +17,8 @@ body{margin:0;color:var(--ink);font:16px/1.6 IN,Inter,system-ui,sans-serif;font-
 @keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
 .tw{animation:tw 2.4s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+.sway{animation:sway 4.5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font:500 15px IN,Inter,sans-serif;text-decoration:none;cursor:pointer;border:1px solid var(--red);background:var(--red);color:#fff}
 .btn.ghost{background:transparent;border-color:rgba(255,255,255,.6);color:#fff}
 .btn.line{background:transparent;color:var(--red)}

@@ -25,8 +25,9 @@
       `<rect x="310" y="44" width="280" height="50" rx="4" fill="#7e0f1c"/>` + txt(450, 75, 'Тайз', { s: 15, w: 600, c: '#fff' }) +
       txt(450, 432, 'Хүлээн авалтын заал', { s: 12 }) +
       // left rooms
-      room(14, 120, 92, 90, ['00', 'Ариун цэвэр']) + room(14, 228, 92, 90, ['Тамхины', 'өрөө']) +
-      `<path d="M106 165h14M106 273h14" stroke="#aeb3b9" stroke-width="6"/>` +
+      `<rect x="78" y="70" width="42" height="270" fill="#f3f4f5" stroke="#dfe1e4"/>` + `<path d="M120 300v26" stroke="#fff" stroke-width="5"/>` +
+      room(2, 70, 76, 84, ['00', 'Ариун', 'цэвэр']) + room(2, 166, 76, 84, ['Тамхины', 'өрөө']) +
+      `<path d="M78 100v24M78 196v24" stroke="#fff" stroke-width="4"/>` +
       // foyer
       `<rect x="120" y="440" width="660" height="110" rx="4" fill="#f7f7f8" stroke="#aeb3b9" stroke-width="1.6"/>` +
       txt(660, 540, 'Үүдний танхим', { s: 12 }) +
@@ -37,8 +38,8 @@
       `<rect x="300" y="500" width="230" height="42" rx="3" fill="#f6e7e9" stroke="#e2c4c8"/>` +
       `<rect x="300" y="540" width="230" height="8" rx="2" fill="#b9bec4"/>` + txt(415, 526, 'Зураг авах булан', { s: 12, c: '#7e0f1c', w: 600 }) +
       // changing rooms behind it
-      room(300, 562, 112, 64, ['Эрэгтэй', 'хувцас солих']) + room(418, 562, 112, 64, ['Эмэгтэй', 'хувцас солих']) +
-      `<path d="M300 550v12M530 550v12" stroke="#cfd3d7"/>` +
+      room(300, 548, 115, 66, ['Эрэгтэй', 'хувцас солих']) + room(415, 548, 115, 66, ['Эмэгтэй', 'хувцас солих']) +
+      `<path d="M300 552v20M530 552v20" stroke="#fff" stroke-width="4"/>` +
       // main entrance on the right
       `<path d="M780 476v38" stroke="#fff" stroke-width="5"/>` +
       `<path d="M858 495h-62" stroke="#a3162b" stroke-width="2.4"/><path d="M806 487l-11 8 11 8" fill="none" stroke="#a3162b" stroke-width="2.4" stroke-linejoin="round"/>` +
@@ -47,7 +48,7 @@
       `<rect x="${BOARD.x - 12}" y="${BOARD.y - 18}" width="24" height="34" rx="3" fill="#a3162b" stroke="#7e0f1c"/>` +
       `<rect x="${BOARD.x - 8}" y="${BOARD.y - 14}" width="16" height="22" rx="1.5" fill="#fff" opacity=".9"/>` +
       txt(BOARD.x + 20, BOARD.y - 4, 'Угтах самбар', { a: 'start', s: 12, w: 600, c: '#1c1416' });
-    if (o.callout) s += txt(BOARD.x + 20, BOARD.y + 12, 'Урилгын дугаараа оруулж ирцээ бүртгүүлнэ үү', { a: 'start', s: 11, c: '#a3162b' });
+    if (o.callout) s += txt(BOARD.x + 20, BOARD.y + 12, 'Урилгын кодоо оруулж ирцээ бүртгүүлнэ үү', { a: 'start', s: 11, c: '#a3162b' });
     const t = TABLES[target - 1];
     if (t) {
       const ay = AISLE[t.y];

@@ -48,8 +48,9 @@
         const b = bursts[i]; b.t += dt;
         if (b.t > b.life) { bursts.splice(i, 1); continue; }
         for (const s of b.s) {
-          s.vx *= 0.985; s.vy = s.vy * 0.985 + 60 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-          const a = Math.max(0, 1 - b.t / b.life);
+          if (b.rain) { s.x += Math.sin(b.t * 3 + s.r * 5) * 20 * dt; s.y += s.vy * dt; }
+          else { s.vx *= 0.985; s.vy = s.vy * 0.985 + 60 * dt; s.x += s.vx * dt; s.y += s.vy * dt; }
+          const a = b.rain ? Math.min(1, (b.life - b.t) / 0.9) : Math.max(0, 1 - b.t / b.life);
           ctx.fillStyle = s.c; star(s.x, s.y, s.r * (0.6 + 0.4 * Math.sin(b.t * 18 + s.r)), a);
         }
       }
@@ -65,6 +66,11 @@
       bursts.push({ s, t: 0, life: 1.8 });
       if (reduce) { /* no motion: nothing */ }
     }
+    function rain(n) {
+      const s = [];
+      for (let i = 0; i < (n || 260); i++) s.push({ x: rnd(0, W), y: rnd(-H * 0.9, -10), vx: 0, vy: rnd(160, 380), r: rnd(1.8, 5.5), c: Math.random() < 0.6 ? '#ffffff' : '#dfe3e7' });
+      bursts.push({ s, t: 0, life: 4, rain: true });
+    }
     new ResizeObserver(size).observe(canvas);
     size();
     if (reduce) { frame(0); cancelAnimationFrame(raf); }
@@ -73,7 +79,7 @@
       if (reduce) return;
       if (document.hidden) cancelAnimationFrame(raf); else { last = 0; raf = requestAnimationFrame(frame); }
     });
-    return { burst: reduce ? () => {} : burst };
+    return { burst: reduce ? () => {} : burst, rain: reduce ? () => {} : rain };
   }
 
   /* ── Silver fir (SVG string) ──────────────────────────────────── */
@@ -93,7 +99,7 @@
       shade += `<path d="M${cx} ${yt + 4} L${cx - w * 0.72} ${yb - 6}" stroke="#fff" stroke-width="1.4" opacity=".7"/>`;
     }
     const balls = o.baubles ? [[78, 104], [124, 140], [70, 178], [132, 192], [96, 152], [60, 232], [146, 238], [104, 214]].map(([x, y], i) =>
-      `<circle cx="${x}" cy="${y}" r="${i % 3 ? 6 : 7.5}" fill="${i % 2 ? '#c4142e' : '#e8ebee'}" stroke="${i % 2 ? '#8e0d20' : '#9aa0a6'}" stroke-width=".8"/><circle cx="${x - 2}" cy="${y - 2.4}" r="1.8" fill="#fff" opacity=".85"/>`).join('') : '';
+      `<circle cx="${x}" cy="${y}" r="${i % 3 ? 6 : 7.5}" fill="${i % 2 ? '#aab0b6' : '#f1f3f5'}" stroke="${i % 2 ? '#6b7177' : '#9aa0a6'}" stroke-width=".8"/><circle cx="${x - 2}" cy="${y - 2.4}" r="1.8" fill="#fff" opacity=".9"/>`).join('') : '';
     const lights = o.lights ? [[100, 60], [86, 88], [112, 120], [84, 132], [108, 170], [78, 206], [120, 182], [94, 244], [128, 226], [70, 156]].map(([x, y], i) =>
       `<circle class="tw" style="animation-delay:${(i * 0.37) % 2.4}s" cx="${x}" cy="${y}" r="2.4" fill="#fff"/>`).join('') : '';
     return `<svg viewBox="0 0 200 300" aria-hidden="true" class="${o.cls || ''}"><defs>
@@ -106,32 +112,86 @@
       <path d="M100 8l4.2 9.6 10.4.9-7.9 6.9 2.4 10.2-9.1-5.4-9.1 5.4 2.4-10.2-7.9-6.9 10.4-.9z" fill="#f4f5f6" stroke="#9aa0a6" stroke-width=".8"/></svg>`;
   }
 
-  /* ── Garland of hanging baubles + light string, fitted to a width ─ */
-  function garland(el) {
-    function draw() {
-      const W = Math.max(320, el.clientWidth), H = 120;
-      const n = Math.max(4, Math.round(W / 150));
-      let path = 'M0 10', bulbs = '', hang = '';
-      for (let i = 0; i < n; i++) {
-        const x0 = (W / n) * i, x1 = (W / n) * (i + 1), mx = (x0 + x1) / 2;
-        path += ` Q${mx} 44 ${x1} 10`;
-        for (let k = 1; k < 6; k++) {
-          const t = k / 6, x = x0 + (x1 - x0) * t, y = (1 - t) * (1 - t) * 10 + 2 * (1 - t) * t * 44 + t * t * 10;
-          bulbs += `<circle class="tw" style="animation-delay:${((i * 6 + k) * 0.29) % 2.4}s" cx="${x.toFixed(1)}" cy="${(y + 3).toFixed(1)}" r="3" fill="${k % 3 === 0 ? '#ffd6dc' : '#ffffff'}"/>`;
-        }
-        if (i % 2 === 0) {
-          const len = 38 + (i * 17) % 40, red = i % 4 === 0;
-          hang += `<line x1="${mx}" y1="26" x2="${mx}" y2="${26 + len}" stroke="#c9cdd2" stroke-width="1"/>` +
-            `<circle cx="${mx}" cy="${26 + len + 13}" r="13" fill="${red ? '#c4142e' : '#e8ebee'}" stroke="${red ? '#8e0d20' : '#9aa0a6'}"/>` +
-            `<path d="M${mx - 13} ${26 + len + 13}h26" stroke="${red ? '#ffffff' : '#a3162b'}" stroke-width="1.6" opacity=".55"/>` +
-            `<rect x="${mx - 4}" y="${26 + len - 2}" width="8" height="5" rx="1" fill="#c9cdd2"/>` +
-            `<circle cx="${mx - 4}" cy="${26 + len + 8}" r="3" fill="#fff" opacity=".8"/>`;
+  /* ── Frosted silver pine garland with hanging baubles, fitted to a width ─ */
+  function seeded(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
+  function branch(r, x0, y0, len, ang, P) {
+    // stem as a gentle curve; needles fan out on both sides, three tones for depth
+    const bend = (r() - 0.5) * 0.5, n = Math.round(len / 5);
+    let px = x0, py = y0, a = ang;
+    P.stem += `M${x0.toFixed(1)} ${y0.toFixed(1)}`;
+    for (let i = 1; i <= n; i++) {
+      a += bend / n; const st = len / n;
+      const x = px + Math.cos(a) * st, y = py + Math.sin(a) * st;
+      P.stem += `L${x.toFixed(1)} ${y.toFixed(1)}`;
+      const k = 1 - i / n * 0.55, nl = (10 + r() * 7) * k;
+      for (const side of [-1, 1]) {
+        for (const off of [0.75, 1.15]) {
+          const na = a + side * off + (r() - 0.5) * 0.25, ex = x + Math.cos(na) * nl, ey = y + Math.sin(na) * nl;
+          const tone = r(); const seg = `M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}`;
+          if (tone < 0.38) P.dark += seg; else if (tone < 0.85) P.mid += seg; else P.light += seg;
+          if (r() < 0.07) P.frost += `M${ex.toFixed(1)} ${ey.toFixed(1)}h.1`;
         }
       }
-      el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-hidden="true" style="display:block">` +
-        `<path d="${path}" fill="none" stroke="#e3e6e9" stroke-width="1.4" opacity=".8"/>${hang}${bulbs}</svg>`;
+      px = x; py = y;
     }
-    new ResizeObserver(draw).observe(el); draw();
+  }
+  function bauble(id, x, y, rad, kind) {
+    const cap = `<rect x="${(x - rad * 0.28).toFixed(1)}" y="${(y - rad - rad * 0.32).toFixed(1)}" width="${(rad * 0.56).toFixed(1)}" height="${(rad * 0.36).toFixed(1)}" rx="1.5" fill="url(#${id}cap)"/>`;
+    if (kind === 'star') return `<path transform="translate(${x} ${y}) scale(${rad / 12})" d="M0-12l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2L0 6.1-7.4 10.3l1.8-8.2-6.2-5.6 8.3-.9z" fill="url(#${id}b)" stroke="#8f959b" stroke-width=".8"/>`;
+    return cap + `<circle cx="${x}" cy="${y}" r="${rad}" fill="url(#${id}b)"/>` +
+      (kind === 'stripe' ? `<path d="M${x - rad} ${y}q${rad} ${rad * 0.35} ${rad * 2} 0" fill="none" stroke="#fff" stroke-width="${(rad * 0.16).toFixed(1)}" opacity=".85"/><path d="M${x - rad * 0.92} ${y - rad * 0.38}q${rad * 0.92} ${rad * 0.3} ${rad * 1.84} 0M${x - rad * 0.92} ${y + rad * 0.38}q${rad * 0.92} ${rad * 0.3} ${rad * 1.84} 0" fill="none" stroke="#fff" stroke-width="${(rad * 0.07).toFixed(1)}" opacity=".7"/>` : '') +
+      (kind === 'glit' ? Array.from({ length: 7 }, (_, i) => `<circle cx="${(x + Math.cos(i * 2.4) * rad * 0.55).toFixed(1)}" cy="${(y + Math.sin(i * 2.4) * rad * 0.55).toFixed(1)}" r="${(rad * 0.07).toFixed(1)}" fill="#fff"/>`).join('') : '') +
+      `<ellipse cx="${(x - rad * 0.35).toFixed(1)}" cy="${(y - rad * 0.38).toFixed(1)}" rx="${(rad * 0.28).toFixed(1)}" ry="${(rad * 0.18).toFixed(1)}" fill="#fff" opacity=".9" transform="rotate(-30 ${(x - rad * 0.35).toFixed(1)} ${(y - rad * 0.38).toFixed(1)})"/>`;
+  }
+  let gid = 0;
+  function garland(el, o) {
+    o = Object.assign({ height: 170, drops: true }, o || {});
+    const id = 'g' + (++gid);
+    function draw() {
+      const W = Math.max(320, el.clientWidth), H = o.height, r = seeded(7 + Math.round(W / 50));
+      const P = { stem: '', dark: '', mid: '', light: '', frost: '' };
+      // two rows of branches along the top edge, pointing down-left and down-right
+      for (let x = -40; x < W + 40; x += 38) {
+        branch(r, x, -6 + r() * 8, 70 + r() * 50, Math.PI * (0.18 + r() * 0.22), P);
+        branch(r, x + 19, -4 + r() * 8, 60 + r() * 50, Math.PI * (0.62 + r() * 0.22), P);
+      }
+      for (let x = -20; x < W + 40; x += 52) branch(r, x, 8 + r() * 10, 50 + r() * 30, Math.PI * (0.35 + r() * 0.3), P);
+      // lights tucked into the garland
+      let lights = '';
+      for (let x = 10; x < W; x += 26 + r() * 22) {
+        const y = 22 + r() * 34;
+        lights += `<circle class="tw" style="animation-delay:${(r() * 2.4).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2.2 + r() * 1.6).toFixed(1)}" fill="#fff" filter="url(#${id}glow)"/>`;
+      }
+      // hanging baubles on silver threads
+      let drops = '';
+      if (o.drops) {
+        const n = Math.max(3, Math.round(W / 150)), kinds = ['plain', 'stripe', 'glit', 'star', 'plain', 'glit'];
+        for (let i = 0; i < n; i++) {
+          const x = (W / n) * (i + 0.5) + (r() - 0.5) * 40, len = 40 + r() * (H - 90), rad = 12 + r() * 10, kind = kinds[i % kinds.length];
+          drops += `<line x1="${x.toFixed(1)}" y1="30" x2="${x.toFixed(1)}" y2="${(30 + len).toFixed(1)}" stroke="#d5d9dd" stroke-width="1"/>` +
+            `<g class="sway" style="transform-origin:${x.toFixed(1)}px 30px;animation-delay:${(-r() * 4).toFixed(2)}s">${bauble(id, x, 30 + len + rad + 4, rad, kind)}</g>`;
+        }
+        // clusters of baubles nestled in the branches
+        for (let x = 60 + r() * 60; x < W - 30; x += 170 + r() * 140) {
+          drops += bauble(id, x, 46 + r() * 14, 11 + r() * 5, 'plain') + bauble(id, x + 20, 52 + r() * 12, 9 + r() * 4, 'glit');
+        }
+      }
+      el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-hidden="true" style="display:block;overflow:visible"><defs>
+        <radialGradient id="${id}b" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#e3e6e9"/><stop offset=".75" stop-color="#9aa0a6"/><stop offset="1" stop-color="#6b7177"/></radialGradient>
+        <linearGradient id="${id}cap" x1="0" x2="1"><stop offset="0" stop-color="#8f959b"/><stop offset=".5" stop-color="#f4f5f6"/><stop offset="1" stop-color="#8f959b"/></linearGradient>
+        <filter id="${id}glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="${id}sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".35"/></filter></defs>
+        <g filter="url(#${id}sh)" stroke-linecap="round">
+          <path d="${P.stem}" fill="none" stroke="#7d838a" stroke-width="2"/>
+          <path d="${P.dark}" fill="none" stroke="#8a9097" stroke-width="1.6"/>
+          <path d="${P.mid}" fill="none" stroke="#c9cdd2" stroke-width="1.5"/>
+          <path d="${P.light}" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+          <path d="${P.frost}" fill="none" stroke="#ffffff" stroke-width="3.2"/>
+        </g>${lights}${drops}</svg>`;
+    }
+    let lastW = 0;
+    new ResizeObserver(() => { if (Math.abs(el.clientWidth - lastW) > 4) { lastW = el.clientWidth; draw(); } }).observe(el);
+    draw();
   }
 
   window.FX = { snow, tree, garland, reduce };

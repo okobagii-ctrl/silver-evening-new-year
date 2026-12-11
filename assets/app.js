@@ -160,7 +160,11 @@
   let code = '', wTimer = 0, wRaf = 0;
   const cells = [...$('digits').children];
   function drawDigits() { cells.forEach((c, i) => { c.textContent = code[i] || ''; c.classList.toggle('on', i === code.length); }); }
-  function boardView() { show('vBoard', 'board'); lsSet('mu26_board', '1'); code = ''; drawDigits(); VAULT.load().catch(() => {}); }
+  const stage = $('bstage');
+  function fitStage() { stage.style.setProperty('--s', Math.min(innerWidth / 1080, innerHeight / 1920)); }
+  addEventListener('resize', fitStage);
+  $('btl').innerHTML = FX.tree(); $('btr').innerHTML = FX.tree();
+  function boardView() { fitStage(); show('vBoard', 'board'); lsSet('mu26_board', '1'); code = ''; drawDigits(); VAULT.load().catch(() => {}); }
   function bad(t) { $('kmsg').textContent = t; const d = $('digits'); d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad'); SND.pop(); setTimeout(() => { code = ''; drawDigits(); }, 500); }
   async function submitCode() {
     if (code.length !== 4) return bad('4 оронтой кодоо бүтэн оруулна уу.');

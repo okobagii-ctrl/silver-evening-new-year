@@ -230,35 +230,39 @@
 
 <!-- ── Board ──────────────────────────────────────── -->
 <section class="view" id="vBoard" hidden aria-label="Угтах самбар">
-  <div class="garl" id="garlBoard"></div>
-  <button class="lock" id="lock" type="button" aria-label="Админ">⚙</button>
-  <main class="kiosk">
-    <h1 class="ktitle"><img src="assets/title.webp" alt="Мөнгөн үдэш" class="logot"></h1>
-    <p class="khello">Тавтай морилно уу</p>
-    <p class="kask">Урилгын кодоо оруулж ширээгээ заалгуулж, ирцээ бүртгүүлнэ үү</p>
-    <div class="digits" id="digits" aria-live="polite"><span></span><span></span><span></span><span></span></div>
-    <p class="kmsg" id="kmsg"></p>
-    <div class="pad" id="pad">
-      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
-      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
-      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
-      <button type="button" class="del" data-k="del" aria-label="Устгах">⌫</button><button type="button" data-k="0">0</button><button type="button" class="ok" data-k="ok">Болсон</button>
-    </div>
-  </main>
-  <div class="flash" id="flash"></div>
-  <section class="welcome" id="welcome" aria-live="assertive" aria-hidden="true">
-    <div class="wcard">
-      <div class="wbough" id="wbough" aria-hidden="true"></div>
-      <p class="wk">Тавтай морил,</p>
-      <p class="wname" id="wname"></p>
-      <p class="wtext" id="wtext"></p>
-      <div class="wrule" aria-hidden="true"></div>
-      <div class="wtable"><span>Таны<br>ширээ</span><b id="wtab"></b></div>
-      <div class="mini" id="mplan"></div>
-      <button class="btn wbtn" id="wok" type="button">← Код оруулах руу буцах</button>
-      <div class="bar" id="wbar"></div>
-    </div>
-  </section>
+  <div class="bstage" id="bstage">
+    <div class="garl" id="garlBoard"></div>
+    <div class="btrees" aria-hidden="true"><div id="btl"></div><div id="btr"></div></div>
+    <svg class="bbank" viewBox="0 0 1080 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C160 20 300 80 520 52s380-40 560 4V120H0Z" fill="#fff" opacity=".93"/></svg>
+    <button class="lock" id="lock" type="button" aria-label="Админ">⚙</button>
+    <main class="kiosk">
+      <h1 class="ktitle"><img src="assets/title.webp" alt="Мөнгөн үдэш" class="logot"></h1>
+      <p class="khello">Тавтай морилно уу</p>
+      <p class="kask">Урилгын кодоо оруулж ширээгээ заалгуулж, ирцээ бүртгүүлнэ үү</p>
+      <div class="digits" id="digits" aria-live="polite"><span></span><span></span><span></span><span></span></div>
+      <p class="kmsg" id="kmsg"></p>
+      <div class="pad" id="pad">
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+        <button type="button" class="del" data-k="del" aria-label="Устгах">⌫</button><button type="button" data-k="0">0</button><button type="button" class="ok" data-k="ok">Болсон</button>
+      </div>
+    </main>
+    <div class="flash" id="flash"></div>
+    <section class="welcome" id="welcome" aria-live="assertive" aria-hidden="true">
+      <div class="wcard">
+        <div class="wbough" id="wbough" aria-hidden="true"></div>
+        <p class="wk">Тавтай морил,</p>
+        <p class="wname" id="wname"></p>
+        <p class="wtext" id="wtext"></p>
+        <div class="wrule" aria-hidden="true"></div>
+        <div class="wtable"><span>Таны<br>ширээ</span><b id="wtab"></b></div>
+        <div class="mini" id="mplan"></div>
+        <button class="btn wbtn" id="wok" type="button">← Код оруулах руу буцах</button>
+        <div class="bar" id="wbar"></div>
+      </div>
+    </section>
+  </div>
 </section>
 
 <!-- ── Draw ───────────────────────────────────────── -->

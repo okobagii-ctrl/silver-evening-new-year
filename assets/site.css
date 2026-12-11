@@ -307,3 +307,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .env-l{width:62%;filter:none}
 .dlogo{width:clamp(160px,16vw,260px);margin:0 0 6px}
 @media (min-height:1500px) and (orientation:portrait){.ktitle .logot{width:760px}}
+
+/* invitation card: everything in the elegant italic serif, like «Эрхэм хүндэт» */
+.icard .dept{font:italic 500 14px/1.3 CG,Georgia,serif;color:#ead2d6;letter-spacing:.01em}
+.icard .invite{font:italic 400 18px/1.6 CG,Georgia,serif;color:#fbeef0}
+.icard .invite b{font-weight:600}
+.icard .when .l{font:italic 400 15px/1.35 CG,Georgia,serif}
+.icard .when .l b{font:italic 600 18px/1.3 CG,Georgia,serif}
+.icard .where{font:italic 400 15.5px/1.4 CG,Georgia,serif}
+.icard .code span{font:italic 500 14px CG,Georgia,serif}
+.icard .code em{font:italic 500 14.5px/1.5 CG,Georgia,serif}
+.icard .qrb small{font:italic 500 12px/1.25 CG,Georgia,serif}

@@ -377,3 +377,15 @@ body.m-board{background:#2a0409}
 .bstage .pad{width:760px;gap:18px;margin-top:18px}
 .bstage .pad button{height:118px;font-size:58px}
 .btrees svg{width:170px}
+/* «Тавтай морил,» — ruby foil with flourishes */
+.wk{display:flex;align-items:center;justify-content:center;gap:18px}
+.wk .fl{width:150px;height:auto;flex:none}
+.wk .fl.r{transform:scaleX(-1)}
+.wk .wkt{font:italic 500 clamp(40px,5vh,64px)/1.15 CG,Georgia,serif;padding:0 .08em .06em;
+  background:linear-gradient(100deg,#5e0913 0%,#a3162b 22%,#ff8094 38%,#c4142e 52%,#7e0f1c 70%,#d23347 86%,#5e0913 100%);background-size:260% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 4s ease-in-out infinite alternate;
+  filter:drop-shadow(0 2px 3px rgba(126,15,28,.25))}
+.bstage .wk .wkt{font-size:84px}
+.bstage .wk .fl{width:170px}
+.wk .wkt{white-space:nowrap;flex:none;padding:0 .18em .08em .06em}
+.wk .fl path:first-of-type{stroke-width:2.8}

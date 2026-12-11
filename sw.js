@@ -1,5 +1,5 @@
 /* Мөнгөн үдэш — keeps the site (and the entrance board) working without internet once opened. */
-const CACHE = 'mu26-v11';
+const CACHE = 'mu26-v12';
 const FILES = ['./', 'index.html', 'assets/base.css', 'assets/site.css', 'assets/fonts.css', 'assets/fx.js', 'assets/sound.js',
   'assets/plan.js', 'assets/vault.js', 'assets/backend.js', 'assets/app.js', 'assets/qrcode.js', 'assets/logo.png', 'assets/title.webp', 'assets/silver.webp', 'assets/guests.enc.json', 'assets/admin.enc.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

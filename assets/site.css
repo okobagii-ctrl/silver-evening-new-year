@@ -389,3 +389,25 @@ body.m-board{background:#2a0409}
 .bstage .wk .fl{width:170px}
 .wk .wkt{white-space:nowrap;flex:none;padding:0 .18em .08em .06em}
 .wk .fl path:first-of-type{stroke-width:2.8}
+
+/* «ШИНЭ ЖИЛИЙН МЭНД ХҮРГЭЕ» — glittering silver on the white card */
+.wk{gap:14px}
+.wk .wkt{display:flex;flex-direction:column;align-items:center;white-space:nowrap;flex:none;
+  font:600 clamp(26px,7.4vw,40px)/1.08 CG,Georgia,serif;letter-spacing:.07em;padding:.04em .1em .08em;
+  color:transparent;
+  background:url(silver.webp) 0 0/700px 200px,linear-gradient(100deg,#6f757c 0%,#c9ced3 18%,#ffffff 30%,#8d949b 46%,#e9ecef 62%,#ffffff 70%,#7b828a 86%,#b9bfc5 100%);
+  background-size:700px 200px,260% 100%;background-blend-mode:multiply;
+  -webkit-background-clip:text;background-clip:text;
+  animation:silverglint 6s ease-in-out infinite alternate;
+  filter:drop-shadow(0 1px 0 #5d6268) drop-shadow(0 0 .5px #4b4f55) drop-shadow(0 6px 10px rgba(60,64,70,.28))}
+@keyframes silverglint{from{background-position:0 0,0% 0}to{background-position:700px 0,100% 0}}
+.wk .fl{width:clamp(44px,13vw,120px)}
+.bstage .wk .wkt{font-size:76px}
+.bstage .wk .fl{width:130px}
+.wk{position:relative}
+.wk::before,.wk::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;
+  background:radial-gradient(circle,#fff 0 18%,rgba(255,255,255,0) 60%),conic-gradient(from 45deg,transparent 0 22%,#fff 25%,transparent 28% 47%,#fff 50%,transparent 53% 72%,#fff 75%,transparent 78% 97%,#fff 100%);
+  filter:drop-shadow(0 0 3px rgba(120,126,134,.9));animation:twinkle 2.6s ease-in-out infinite}
+.wk::before{left:calc(50% - 4.6em);top:-.1em}
+.wk::after{left:calc(50% + 4.2em);bottom:.2em;animation-delay:1.3s;width:12px;height:12px}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(45deg)}}

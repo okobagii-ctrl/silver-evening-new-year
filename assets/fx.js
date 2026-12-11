@@ -135,10 +135,14 @@
       px = x; py = y;
     }
   }
-  function bauble(id, x, y, rad, kind) {
+  // bauble colours follow the unit's logo: green, yellow, red, navy — plus silver
+  const PAL = { s: ['#ffffff', '#e3e6e9', '#9aa0a6', '#6b7177'], g: ['#c9f5d7', '#2fb35e', '#1a7a3e', '#0d4524'], y: ['#fff4bd', '#f7c600', '#c79500', '#7d5d00'], r: ['#ffc7cb', '#ec1c24', '#a90f16', '#5e0509'], n: ['#c3cbff', '#2d3d9c', '#18245f', '#0b1236'] };
+  const gradDefs = id => Object.keys(PAL).map(k => `<radialGradient id="${id}b${k}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="${PAL[k][0]}"/><stop offset=".35" stop-color="${PAL[k][1]}"/><stop offset=".78" stop-color="${PAL[k][2]}"/><stop offset="1" stop-color="${PAL[k][3]}"/></radialGradient>`).join('');
+  function bauble(id, x, y, rad, kind, col) {
+    col = col || 's';
     const cap = `<rect x="${(x - rad * 0.28).toFixed(1)}" y="${(y - rad - rad * 0.32).toFixed(1)}" width="${(rad * 0.56).toFixed(1)}" height="${(rad * 0.36).toFixed(1)}" rx="1.5" fill="url(#${id}cap)"/>`;
-    if (kind === 'star') return `<path transform="translate(${x} ${y}) scale(${rad / 12})" d="M0-12l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2L0 6.1-7.4 10.3l1.8-8.2-6.2-5.6 8.3-.9z" fill="url(#${id}b)" stroke="#8f959b" stroke-width=".8"/>`;
-    return cap + `<circle cx="${x}" cy="${y}" r="${rad}" fill="url(#${id}b)"/>` +
+    if (kind === 'star') return `<path transform="translate(${x} ${y}) scale(${rad / 12})" d="M0-12l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2L0 6.1-7.4 10.3l1.8-8.2-6.2-5.6 8.3-.9z" fill="url(#${id}b${col})" stroke="#8f959b" stroke-width=".8"/>`;
+    return cap + `<circle cx="${x}" cy="${y}" r="${rad}" fill="url(#${id}b${col})"/>` +
       (kind === 'stripe' ? `<path d="M${x - rad} ${y}q${rad} ${rad * 0.35} ${rad * 2} 0" fill="none" stroke="#fff" stroke-width="${(rad * 0.16).toFixed(1)}" opacity=".85"/><path d="M${x - rad * 0.92} ${y - rad * 0.38}q${rad * 0.92} ${rad * 0.3} ${rad * 1.84} 0M${x - rad * 0.92} ${y + rad * 0.38}q${rad * 0.92} ${rad * 0.3} ${rad * 1.84} 0" fill="none" stroke="#fff" stroke-width="${(rad * 0.07).toFixed(1)}" opacity=".7"/>` : '') +
       (kind === 'glit' ? Array.from({ length: 7 }, (_, i) => `<circle cx="${(x + Math.cos(i * 2.4) * rad * 0.55).toFixed(1)}" cy="${(y + Math.sin(i * 2.4) * rad * 0.55).toFixed(1)}" r="${(rad * 0.07).toFixed(1)}" fill="#fff"/>`).join('') : '') +
       `<ellipse cx="${(x - rad * 0.35).toFixed(1)}" cy="${(y - rad * 0.38).toFixed(1)}" rx="${(rad * 0.28).toFixed(1)}" ry="${(rad * 0.18).toFixed(1)}" fill="#fff" opacity=".9" transform="rotate(-30 ${(x - rad * 0.35).toFixed(1)} ${(y - rad * 0.38).toFixed(1)})"/>`;
@@ -165,19 +169,19 @@
       // hanging baubles on silver threads
       let drops = '';
       if (o.drops) {
-        const n = Math.max(3, Math.round(W / 150)), kinds = ['plain', 'stripe', 'glit', 'star', 'plain', 'glit'];
+        const n = Math.max(3, Math.round(W / 150)), kinds = ['plain', 'stripe', 'glit', 'star', 'plain', 'glit'], cols = ['g', 'r', 'n', 'y', 'g', 'y', 'r', 'n'];
         for (let i = 0; i < n; i++) {
           const x = (W / n) * (i + 0.5) + (r() - 0.5) * 40, len = 40 + r() * (H - 90), rad = 12 + r() * 10, kind = kinds[i % kinds.length];
           drops += `<line x1="${x.toFixed(1)}" y1="30" x2="${x.toFixed(1)}" y2="${(30 + len).toFixed(1)}" stroke="#d5d9dd" stroke-width="1"/>` +
-            `<g class="sway" style="transform-origin:${x.toFixed(1)}px 30px;animation-delay:${(-r() * 4).toFixed(2)}s">${bauble(id, x, 30 + len + rad + 4, rad, kind)}</g>`;
+            `<g class="sway" style="transform-origin:${x.toFixed(1)}px 30px;animation-delay:${(-r() * 4).toFixed(2)}s">${bauble(id, x, 30 + len + rad + 4, rad, kind, kind === 'star' ? 'y' : cols[i % cols.length])}</g>`;
         }
         // clusters of baubles nestled in the branches
         for (let x = 60 + r() * 60; x < W - 30; x += 170 + r() * 140) {
-          drops += bauble(id, x, 46 + r() * 14, 11 + r() * 5, 'plain') + bauble(id, x + 20, 52 + r() * 12, 9 + r() * 4, 'glit');
+          const k = Math.floor(r() * 4); drops += bauble(id, x, 46 + r() * 14, 11 + r() * 5, 'plain', 'gyrn'[k]) + bauble(id, x + 20, 52 + r() * 12, 9 + r() * 4, 'glit', 'gyrn'[(k + 2) % 4]);
         }
       }
       el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-hidden="true" style="display:block;overflow:visible"><defs>
-        <radialGradient id="${id}b" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#e3e6e9"/><stop offset=".75" stop-color="#9aa0a6"/><stop offset="1" stop-color="#6b7177"/></radialGradient>
+        ${gradDefs(id)}
         <linearGradient id="${id}cap" x1="0" x2="1"><stop offset="0" stop-color="#8f959b"/><stop offset=".5" stop-color="#f4f5f6"/><stop offset="1" stop-color="#8f959b"/></linearGradient>
         <filter id="${id}glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         <filter id="${id}sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".35"/></filter></defs>

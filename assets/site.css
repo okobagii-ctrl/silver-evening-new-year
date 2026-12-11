@@ -318,3 +318,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .icard .code span{font:italic 500 14px CG,Georgia,serif}
 .icard .code em{font:italic 500 14.5px/1.5 CG,Georgia,serif}
 .icard .qrb small{font:italic 500 12px/1.25 CG,Georgia,serif}
+/* footer credit */
+.foot .credit{margin:0;font-size:14px;color:rgba(255,255,255,.8)}
+.foot .credit .adm{margin:0;color:rgba(255,255,255,.8)}
+/* unit logo larger; venue line easier to read */
+.chip{padding:9px 20px}.chip img{height:54px}
+.ichip{padding:8px 18px}.ichip img{height:56px}
+.icard .where{font:italic 500 19px/1.4 CG,Georgia,serif;color:#fff;margin-top:14px}
+.icard .where b{font-weight:600}
+.gmeta{font-size:18px}

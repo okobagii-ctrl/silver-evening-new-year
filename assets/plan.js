@@ -1,6 +1,6 @@
 /* Мөнгөн үдэш — hall floor plan (schematic). PLAN.svg({ target, here, callout }) returns SVG markup.
-   Layout (from the organiser): main entrance → foyer; welcome board beside the hall door;
-   photo corner runs across the foyer, facing the hall door; changing rooms behind it;
+   Layout (from the organiser's reference drawing): main entrance on the right of the foyer; welcome board beside
+   the hall door; changing rooms (men's, women's) in the foyer's lower-left corner; photo corner beside them;
    stage + screen in front of the tables; WC and smoking room on the left. */
 (function () {
   const F = 'font-family="IN,Inter,sans-serif"';
@@ -28,23 +28,22 @@
       `<rect x="78" y="70" width="42" height="270" fill="#f3f4f5" stroke="#dfe1e4"/>` + `<path d="M120 300v26" stroke="#fff" stroke-width="5"/>` +
       room(2, 70, 76, 84, ['00', 'Ариун', 'цэвэр']) + room(2, 166, 76, 84, ['Тамхины', 'өрөө']) +
       `<path d="M78 100v24M78 196v24" stroke="#fff" stroke-width="4"/>` +
-      // foyer (the changing rooms sit inside it, behind the photo poster)
+      // foyer — laid out as in the organiser's reference drawing
       `<rect x="120" y="440" width="660" height="190" rx="4" fill="#f7f7f8" stroke="#aeb3b9" stroke-width="1.6"/>` +
-      txt(690, 560, 'Үүдний танхим', { s: 12 }) +
+      txt(683, 556, 'Үүдний танхим', { s: 12 }) +
       // hall door (gap) + label
       `<path d="M382 440h66" stroke="#f7f7f8" stroke-width="5"/>` + `<path d="M382 436v8M448 436v8" stroke="#7e0f1c" stroke-width="2"/>` +
       txt(415, 458, 'Танхимын хаалга', { s: 11, c: '#7e0f1c', w: 600 }) +
-      // 1) photo poster, facing the hall door
-      `<rect x="300" y="500" width="230" height="30" rx="3" fill="#f6e7e9" stroke="#e2c4c8"/>` + txt(415, 520, 'Зураг авах булан', { s: 12, c: '#7e0f1c', w: 600 }) +
-      `<rect x="300" y="530" width="230" height="6" rx="2" fill="#b9bec4"/>` +
-      // 2) behind it: partition wall, then two separate rooms — men's, then women's
-      `<rect x="290" y="548" width="250" height="82" fill="#eef0f2"/>` +
-      `<path d="M290 548H540M415 548V630" stroke="#8f959b" stroke-width="3"/>` +
-      `<path d="M290 548v82M540 548v82" stroke="#8f959b" stroke-width="3"/>` +
-      `<path d="M290 560v24M540 560v24" stroke="#eef0f2" stroke-width="4"/>` +
-      `<path d="M290 560a24 24 0 0 0-24 24M540 560a24 24 0 0 1 24 24" fill="none" stroke="#a7acb2" stroke-width="1" stroke-dasharray="3 3"/><path d="M290 560h-24M540 560h24" stroke="#7e0f1c" stroke-width="2"/>` +
-      txt(352, 586, 'Эрэгтэй', { s: 12, w: 600, c: '#4a4246' }) + txt(352, 602, 'хувцас солих өрөө', { s: 11 }) +
-      txt(478, 586, 'Эмэгтэй', { s: 12, w: 600, c: '#4a4246' }) + txt(478, 602, 'хувцас солих өрөө', { s: 11 }) +
+      // changing rooms in the lower-left corner: men's, then women's
+      `<rect x="121" y="555" width="230" height="74" fill="#eef0f2"/>` +
+      `<path d="M121 555H351V629M236 555V629" fill="none" stroke="#8f959b" stroke-width="3"/>` +
+      `<path d="M134 555h22M324 555h22" stroke="#eef0f2" stroke-width="5"/>` +
+      `<path d="M156 555a22 22 0 0 0-22-22M324 555a22 22 0 0 1 22-22" fill="none" stroke="#a7acb2" stroke-width="1" stroke-dasharray="3 3"/><path d="M134 555v-22M346 555v-22" stroke="#7e0f1c" stroke-width="2"/>` +
+      txt(178, 590, 'Эрэгтэй', { s: 12, w: 600, c: '#4a4246' }) + txt(178, 606, 'хувцас солих өрөө', { s: 10.5 }) +
+      txt(293, 590, 'Эмэгтэй', { s: 12, w: 600, c: '#4a4246' }) + txt(293, 606, 'хувцас солих өрөө', { s: 10.5 }) +
+      // photo corner next to them, along the bottom wall
+      `<rect x="362" y="584" width="210" height="34" rx="3" fill="#f6e7e9" stroke="#e2c4c8"/>` + txt(467, 606, 'Зураг авах булан', { s: 12, c: '#7e0f1c', w: 600 }) +
+      `<rect x="362" y="620" width="210" height="6" rx="2" fill="#b9bec4"/>` +
       // main entrance on the right
       `<path d="M780 474v36" stroke="#f7f7f8" stroke-width="5"/>` +
       `<path d="M858 492h-62" stroke="#a3162b" stroke-width="2.4"/><path d="M806 484l-11 8 11 8" fill="none" stroke="#a3162b" stroke-width="2.4" stroke-linejoin="round"/>` +
@@ -53,7 +52,7 @@
       `<rect x="${BOARD.x - 12}" y="${BOARD.y - 18}" width="24" height="34" rx="3" fill="#a3162b" stroke="#7e0f1c"/>` +
       `<rect x="${BOARD.x - 8}" y="${BOARD.y - 14}" width="16" height="22" rx="1.5" fill="#fff" opacity=".9"/>` +
       txt(BOARD.x + 20, BOARD.y - 4, 'Угтах самбар', { a: 'start', s: 12, w: 600, c: '#1c1416' });
-    if (o.callout) s += txt(BOARD.x + 20, BOARD.y + 12, 'Урилгын кодоо оруулж ирцээ бүртгүүлнэ үү', { a: 'start', s: 11, c: '#a3162b' });
+    if (o.callout) s += txt(BOARD.x + 20, BOARD.y + 12, 'Урилгын кодоо оруулж ширээгээ', { a: 'start', s: 11, c: '#a3162b' }) + txt(BOARD.x + 20, BOARD.y + 26, 'заалгуулж, ирцээ бүртгүүлнэ үү', { a: 'start', s: 11, c: '#a3162b' });
     const t = TABLES[target - 1];
     if (t) {
       const ay = AISLE[t.y];

@@ -22,7 +22,7 @@
     const key = await crypto.subtle.importKey('raw', bits.slice(16, 48), 'AES-GCM', false, ['decrypt']);
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(item[0]) }, key, unb64(item[1]));
     const r = JSON.parse(new TextDecoder().decode(pt));
-    return { code: r.c, name: r.n, dept: r.d, table: +r.t || 0, msg: r.m || '' };
+    return { code: r.c, name: r.n, dept: r.d, table: +r.t || 0, msg: r.m || '', big: r.b || '' };
   }
   window.VAULT = { load, open, count: () => load().then(d => Object.keys(d.items).length) };
 })();

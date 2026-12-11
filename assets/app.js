@@ -198,7 +198,10 @@
       [...word].forEach(ch => { const s = document.createElement('span'); s.textContent = ch; s.style.animationDelay = (0.35 + li++ * 0.05) + 's'; w.appendChild(s); });
       nm.appendChild(w);
     });
-    $('wtext').textContent = g.msg || 'Шинэ жилийн «Мөнгөн үдэш»-т тавтай морилно уу. Хамтдаа гайхалтай үдшийг өнгөрүүлцгээе.';
+    nm.style.fontSize = '';
+    requestAnimationFrame(() => { let f = parseFloat(getComputedStyle(nm).fontSize), n = 0; while (nm.scrollWidth > nm.clientWidth + 2 && n++ < 30) { f *= 0.94; nm.style.fontSize = f + 'px'; } });
+    const wt = $('wtext'); wt.classList.toggle('big', !!g.big);
+    wt.textContent = g.big || g.msg || 'Шинэ жилийн «Мөнгөн үдэш»-т тавтай морилно уу. Хамтдаа гайхалтай үдшийг өнгөрүүлцгээе.';
     $('wtab').textContent = g.table || '';
     document.querySelector('.wtable').hidden = !g.table;
     $('mplan').innerHTML = PLAN.svg({ target: g.table, here: true });

@@ -327,3 +327,6 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .icard .where{font:italic 500 19px/1.4 CG,Georgia,serif;color:#fff;margin-top:14px}
 .icard .where b{font-weight:600}
 .gmeta{font-size:18px}
+/* a single big New Year wish instead of a personal message */
+.wtext.big{font:italic 600 clamp(40px,6vh,84px)/1.15 CG,Georgia,serif;color:var(--red);max-width:none;margin-top:clamp(16px,2.6vh,30px)}
+@media (min-height:1500px) and (orientation:portrait){.wtext.big{font-size:104px}}

@@ -7,6 +7,7 @@
 <meta name="description" content="Шинэ жилийн «Мөнгөн үдэш» баярын үдэшлэг — 2026.12.24, 18:00, Sonne Plaza 5 давхар, B event hall. Урилгын кодоо оруулж урилгаа нээнэ үү.">
 <meta name="theme-color" content="#7e0f1c">
 <link rel="icon" href="assets/logo.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -235,6 +236,7 @@
     <div class="btrees" aria-hidden="true"><div id="btl"></div><div id="btr"></div></div>
     <svg class="bbank" viewBox="0 0 1080 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C160 20 300 80 520 52s380-40 560 4V120H0Z" fill="#fff" opacity=".93"/></svg>
     <button class="lock" id="lock" type="button" aria-label="Админ">⚙</button>
+    <p class="bcredit"><button type="button" id="bAdm">Админ</button> · ШН Н.Оюунтүлхүүр</p>
     <main class="kiosk">
       <h1 class="ktitle"><img src="assets/title-2.webp" alt="Мөнгөн үдэш" class="logot"></h1>
       <p class="khello">Тавтай морилно уу</p>
@@ -286,7 +288,7 @@
           <p class="mdept" id="dDept"></p>
         </div>
       </div>
-      <div class="wall" id="wall" aria-label="Оролцогчид"></div>
+      <div class="wall" id="wall" aria-label="Оролцогчдын урилгын кодууд"></div>
       <div class="dctl"><button class="dgo" id="dGo" type="button"><span>✦ Азтанг тодруулах</span></button></div>
       <p class="dhint" id="dHint"></p>
     </main>
@@ -294,6 +296,9 @@
     <section class="winner" id="winner" aria-live="assertive" aria-hidden="true">
       <div class="wrays" aria-hidden="true"></div>
       <div class="wbough" id="dbough" aria-hidden="true"></div>
+      <div class="wbig" id="wBig" aria-hidden="true"></div>
+      <div class="wshock" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="wflash" aria-hidden="true"></div>
       <div class="wbox">
         <p class="p" id="wP"></p>
         <p class="cg">Баяр хүргэе!</p>

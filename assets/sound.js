@@ -13,7 +13,8 @@
 
   function init() {
     if (ctx || !AC) return ctx;
-    ctx = new AC();
+    // 'playback' asks for larger audio buffers: a little more delay, but no crackling on weak Android screens
+    try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { ctx = new AC(); }
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 4;
     master = ctx.createGain(); master.gain.value = muted ? 0 : 0.9;
@@ -65,7 +66,7 @@
     chime() { if (!ready()) return; const t = now(); [84, 88, 91, 96, 100].forEach((n, i) => bell(t + i * 0.07, hz(n), 1.6, 0.16)); },
     shimmer(len) {
       if (!ready()) return; const t = now(), L = len || 1.4, scale = [96, 98, 100, 103, 105, 108, 110];
-      for (let i = 0; i < 18; i++) bell(t + Math.random() * L, hz(scale[i % scale.length]), 0.9, 0.05 + Math.random() * 0.05);
+      for (let i = 0; i < 8; i++) bell(t + Math.random() * L, hz(scale[i % scale.length]), 0.9, 0.06 + Math.random() * 0.05);
       noise(t, L, 0.05, 'highpass', 9000);
     },
     whoosh() {
@@ -159,18 +160,16 @@
   let trBuf = null, trLoading = null, trNodes = null, trTimer = 0, trNext = 0, trMode = 'guest', trDuck = false, trSegs = [], trFail = false;
   const UP = new Float32Array(64), DOWN = new Float32Array(64);
   for (let i = 0; i < 64; i++) { const x = i / 63; UP[i] = Math.sin(x * Math.PI / 2); DOWN[i] = Math.cos(x * Math.PI / 2); }
-  function impulse(sec, decay) {
-    const n = Math.round(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay); }
-    return b;
-  }
   function trChain() {
     if (trNodes) return trNodes;
-    const input = ctx.createGain(), lp = ctx.createBiquadFilter(), hs = ctx.createBiquadFilter(), out = ctx.createGain(), conv = ctx.createConvolver(), wet = ctx.createGain();
+    // a light hall echo (one delay line) instead of a reverb: it costs almost nothing on weak devices
+    const input = ctx.createGain(), lp = ctx.createBiquadFilter(), hs = ctx.createBiquadFilter(), out = ctx.createGain(), dl = ctx.createDelay(1), fb = ctx.createGain(), dlp = ctx.createBiquadFilter(), wet = ctx.createGain();
     lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = 0.5;
     hs.type = 'highshelf'; hs.frequency.value = 5000; hs.gain.value = 0;
-    conv.buffer = impulse(2.6, 2.6); out.gain.value = 0.0001; wet.gain.value = 0;
-    input.connect(lp); lp.connect(hs); hs.connect(out); out.connect(master); out.connect(conv); conv.connect(wet); wet.connect(master);
+    dl.delayTime.value = 0.123; fb.gain.value = 0.32; dlp.type = 'lowpass'; dlp.frequency.value = 2600;
+    out.gain.value = 0.0001; wet.gain.value = 0;
+    input.connect(lp); lp.connect(hs); hs.connect(out); out.connect(master);
+    out.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(wet); wet.connect(master);
     return (trNodes = { input, lp, hs, out, wet });
   }
   function trApply(tc) {
@@ -211,6 +210,8 @@
     trSegs = [];
   }
   Object.assign(SND, {
+    /* fetch and decode the song early (before the first tap), so nothing heavy happens while effects play */
+    preload() { if (!AC || trBuf || trFail) return; try { init(); trLoad().catch(() => {}); } catch (e) {} },
     /* Background song in a given place: 'guest' | 'board' | 'greet' | 'draw'. Safe to call again to change the colour. */
     track(mode) {
       if (mode) trMode = mode;
@@ -276,35 +277,32 @@
   SND.roulette = function (n, onStep, onDone) {
     const audio = ready() && ctx.state === 'running';
     const clock = audio ? () => ctx.currentTime : () => performance.now() / 1000;
-    const T = plan(n, clock() + 0.12);
+    const T = plan(n, clock() + 0.15);
     const end = T[n - 1];
+    let bus = null, k = 0, sched = 0;
+    // notes are created just before they are due (look-ahead 0.3 s), never all at once — keeps weak devices smooth
+    function note(i) {
+      const t = T[i], iv = i < n - 1 ? T[i + 1] - t : 0.8, last = i >= n - 8;
+      const ch = last ? PROG[7] : PROG[Math.floor(i / 8) % 8];
+      const tones = [ch[0], ch[1], ch[2], ch[0] + 12];
+      bell(t, hz(tones[ARP[i % 8]] + 12), Math.min(0.8, 0.22 + iv * 2), 0.12 + (i / n) * 0.05, bus);
+      if (i % 2 === 0 || iv > 0.12) noise(t, 0.03, 0.04, 'highpass', 8500, 0.7, bus);
+      if (i % 4 === 0) kick(t, 0.75, bus);
+      if (i % 8 === 4 && !last) noise(t, 0.1, 0.11, 'bandpass', 1600, 0.9, bus);
+      if (i % 8 === 0 && !last) { tone(t, hz(ch[0] - 12), Math.min(2.2, iv * 8.5), 0.12, 'sawtooth', 520, bus); tone(t, hz(ch[1] + 12), Math.min(2.2, iv * 8.5), 0.03, 'sawtooth', 1400, bus); }
+      if (last) tom(t, hz(43 + (i - (n - 8))), 0.4, bus);
+    }
     if (audio) {
-      const bus = ctx.createGain(); bus.gain.value = 0.95; bus.connect(master);
-      // rising swell under everything
+      bus = ctx.createGain(); bus.gain.value = 0.95; bus.connect(master);
       const sw = ctx.createBufferSource(), sf = ctx.createBiquadFilter(), sg = ctx.createGain();
       sw.buffer = noiseBuf; sw.loop = true; sf.type = 'bandpass'; sf.Q.value = 1.4;
       sf.frequency.setValueAtTime(350, T[0]); sf.frequency.exponentialRampToValueAtTime(5200, end);
-      sg.gain.setValueAtTime(0.0001, T[0]); sg.gain.exponentialRampToValueAtTime(0.09, end - 0.05); sg.gain.exponentialRampToValueAtTime(0.0001, end + 0.25);
+      sg.gain.setValueAtTime(0.0001, T[0]); sg.gain.exponentialRampToValueAtTime(0.08, end - 0.05); sg.gain.exponentialRampToValueAtTime(0.0001, end + 0.2);
       sw.connect(sf); sf.connect(sg); sg.connect(bus); sw.start(T[0]); sw.stop(end + 0.3);
-      for (let i = 0; i < n; i++) {
-        const t = T[i], iv = i < n - 1 ? T[i + 1] - t : 0.8, last = i >= n - 8;
-        const ch = last ? PROG[7] : PROG[Math.floor(i / 8) % 8];
-        const tones = [ch[0], ch[1], ch[2], ch[0] + 12];
-        const note = tones[ARP[i % 8]] + 12;
-        bell(t, hz(note), Math.min(0.9, 0.25 + iv * 2.2), 0.12 + (i / n) * 0.05, bus);
-        noise(t, 0.035, 0.045, 'highpass', 8500, 0.7, bus);
-        if (i % 4 === 0) kick(t, 0.75, bus);
-        if (i % 8 === 4 && !last) noise(t, 0.12, 0.12, 'bandpass', 1600, 0.9, bus);
-        if (i % 8 === 0 && !last) tone(t, hz(ch[0] - 12), Math.min(2.4, iv * 8.5), 0.12, 'sawtooth', 520, bus);
-        if (i % 8 === 0 && !last) ch.forEach(m => tone(t, hz(m + 12), Math.min(2.4, iv * 8.5), 0.025, 'sawtooth', 1500, bus));
-        if (last) { tom(t, hz(43 + (i - (n - 8))), 0.4, bus); tone(t, hz(55), iv + 0.1, 0.06, 'sawtooth', 700, bus); }
-      }
-      // the landing: G major hit (the fanfare that follows resolves to C)
-      kick(end, 1, bus); noise(end, 1.8, 0.22, 'highpass', 4200, 0.7, bus);
-      [55, 59, 62, 67, 71, 74, 79].forEach(m => bell(end, hz(m + 12), 2.2, 0.07, bus));
-      setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, (end - clock() + 4) * 1000);
+      const pump = () => { while (k < n && T[k] < ctx.currentTime + 0.3) note(k++); if (k >= n) clearInterval(sched); };
+      pump(); sched = setInterval(pump, 40);
+      setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, (end - clock() + 3) * 1000);
     }
-    // lights follow the same clock; fire each step when its sound reaches the speakers
     const lat = audio ? (ctx.outputLatency || ctx.baseLatency || 0) : 0;
     let i = 0, stopped = false;
     (function frame() {
@@ -312,11 +310,43 @@
       const t = clock() - lat + 0.008;
       while (i < n && t >= T[i]) { onStep(i, i < n - 1 ? T[i + 1] - T[i] : 0); i++; }
       if (i < n) requestAnimationFrame(frame);
-      else setTimeout(() => onDone && onDone(), 650);
+      else setTimeout(() => onDone && onDone(), 120);
     })();
-    return { duration: end - clock(), stop() { stopped = true; } };
+    return { duration: end - clock(), stop() { stopped = true; clearInterval(sched); } };
   };
 
+  /* drum roll that grows for `len` seconds while the winning code swells on screen */
+  SND.suspense = function (len) {
+    if (!ready()) return; const t = now(), L = len || 1.6;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.Q.value = 0.9;
+    f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(2600, t + L);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.26, t + L); g.gain.setValueAtTime(0.0001, t + L + 0.01);
+    lfo.frequency.setValueAtTime(14, t); lfo.frequency.linearRampToValueAtTime(26, t + L); lg.gain.value = 0.5;
+    const am = ctx.createGain(); am.gain.value = 0.5; lfo.connect(lg); lg.connect(am.gain);
+    s.connect(f); f.connect(am); am.connect(g); g.connect(master); s.start(t); lfo.start(t); s.stop(t + L + 0.05); lfo.stop(t + L + 0.05);
+    // rising tone underneath
+    const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(hz(43), t); o.frequency.exponentialRampToValueAtTime(hz(55), t + L);
+    const of = ctx.createBiquadFilter(); of.type = 'lowpass'; of.frequency.setValueAtTime(300, t); of.frequency.exponentialRampToValueAtTime(2400, t + L);
+    og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.09, t + L); og.gain.setValueAtTime(0.0001, t + L + 0.01);
+    o.connect(of); of.connect(og); og.connect(master); o.start(t); o.stop(t + L + 0.05);
+  };
+  /* the explosion: deep boom, blast, crash — then a big C-major brass fanfare with bells */
+  SND.boom = function () {
+    if (!ready()) return; const t = now();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(28, t + 1.4);
+    g.gain.setValueAtTime(1.0, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2); o.connect(g); g.connect(master); o.start(t); o.stop(t + 2.3);
+    kick(t, 1);
+    noise(t, 1.6, 0.55, 'lowpass', 900, 0.5);
+    noise(t, 3.2, 0.22, 'highpass', 3500, 0.6);
+    const b = t + 0.35;
+    // brass: C – F – G – C (each chord stacked over three octaves)
+    [[[48, 60, 64, 67, 72], 0, 0.42], [[53, 65, 69, 72, 77], 0.45, 0.42], [[55, 67, 71, 74, 79], 0.9, 0.42], [[48, 60, 64, 67, 72, 76, 79, 84], 1.38, 2.6]]
+      .forEach(([ch, d, l]) => { ch.forEach((m, j) => tone(b + d, hz(m), l, j < 1 ? 0.12 : 0.07, 'sawtooth', 2800)); kick(b + d, 0.7); noise(b + d, l * 0.8, 0.12, 'highpass', 5500); });
+    [84, 88, 91, 96, 100, 103].forEach((m, i) => bell(b + 1.38 + i * 0.07, hz(m), 2, 0.1));
+  };
   /* A small round mute/music button any page can drop in: SND.button(el, { music: true }) */
   SND.button = function (el, o) {
     o = o || {};

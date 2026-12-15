@@ -441,7 +441,7 @@ body.m-board{background:#2a0409}
 .mname.idle{font-style:italic;font-weight:500;color:transparent;
   background:url(silver.webp) 0 0/600px 180px,linear-gradient(100deg,#b9bfc6,#fff 30%,#c9ced3 55%,#fff 75%,#b9bfc6);background-blend-mode:multiply;-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 3px 0 rgba(30,0,6,.6));padding:0 .1em}
 .mname.flick{animation:flick .18s ease-out}
-@keyframes flick{from{transform:translateY(-10px) scale(1.04);opacity:.4}to{transform:none;opacity:1}}
+@keyframes flick{from{transform:translateY(-6px) scale(1.03);opacity:.8}to{transform:none;opacity:1}}
 .mdept{margin:10px 0 0;min-height:24px;font:500 22px/1 IN,system-ui,sans-serif;color:#f0d6da;letter-spacing:.04em}
 /* the wall of names */
 .wall{--wf:24px;width:100%;flex:1;min-height:0;margin:26px 0 0;overflow:hidden;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:calc(var(--wf)*.4) calc(var(--wf)*.45)}
@@ -513,3 +513,65 @@ body.m-draw{background:#24030a}
 /* one seamless background on any screen shape */
 #vDraw{background:radial-gradient(70vmax 55vmax at 50% 42%,#9b1428 0%,#6d0b1b 45%,#3a0510 100%)}
 .dstage{background:none}
+
+/* ── draw v3: codes only, explosion reveal, lighter effects for weak devices ── */
+.dbeams{mix-blend-mode:normal}
+.dbeams i{filter:none;will-change:transform;opacity:.13;
+  background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,240,244,.55) 50%,rgba(255,255,255,0) 100%);
+  -webkit-mask:linear-gradient(180deg,#000 0%,rgba(0,0,0,.4) 55%,transparent 90%);mask:linear-gradient(180deg,#000 0%,rgba(0,0,0,.4) 55%,transparent 90%)}
+.dstage.spin .dbeams i{opacity:.2}
+.dstage.hit .dbeams,.dstage.hit2 .dbeams{animation:none}
+.dstage.hit .dbeams{animation:bflash .3s ease-out}
+.dstage.hit2 .dbeams{animation:bflash2 .3s ease-out}
+@keyframes bflash{0%{opacity:1}100%{opacity:.7}}
+@keyframes bflash2{0%{opacity:.9}100%{opacity:.7}}
+.dbeams{opacity:.7}
+.plq{backdrop-filter:none}
+.plq .pc{display:block;font:600 34px/1 CG,Georgia,serif;letter-spacing:.14em;color:#fff}
+.plq .pc+.nm2{margin-top:6px;font:500 19px/1.15 IN,system-ui,sans-serif}
+.plq .pc~.dp{margin-top:3px;font-size:13px}
+/* codes wall */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--wf)*3.6),1fr));align-content:center;gap:calc(var(--wf)*.42)}
+.wall .nm{text-align:center;font:600 var(--wf)/1 CG,Georgia,serif;letter-spacing:.12em;padding:calc(var(--wf)*.32) 0;border-radius:calc(var(--wf)*.4)}
+/* marquee: the code */
+.mname.mcode{font:600 130px/1 CG,Georgia,serif;letter-spacing:.22em;margin-right:-.22em}
+.marquee .mdept:empty{display:none}
+/* winner: phase 1 — the code swells */
+.dstage .winner .wbig{position:absolute;left:0;right:0;top:50%;z-index:4;text-align:center;font:600 330px/1 CG,Georgia,serif;letter-spacing:.16em;margin-right:-.16em;color:#fff;
+  transform:translateY(-50%) scale(.3);opacity:0;text-shadow:0 0 60px rgba(255,255,255,.7),0 0 140px rgba(255,200,210,.5);pointer-events:none}
+.dstage .winner.swell .wbig{animation:swell 1.7s cubic-bezier(.3,0,.4,1) forwards}
+@keyframes swell{0%{opacity:0;transform:translateY(-50%) scale(.3)}25%{opacity:1;transform:translateY(-50%) scale(.95)}
+  60%{transform:translateY(-50%) scale(1.05)}70%{transform:translateY(-50%) scale(1.02)}80%{transform:translateY(-50%) scale(1.12)}90%{transform:translateY(-50%) scale(1.06)}100%{opacity:1;transform:translateY(-50%) scale(1.3)}}
+.dstage .winner.boom .wbig{animation:blast .7s ease-out forwards}
+@keyframes blast{0%{opacity:1;transform:translateY(-50%) scale(1.3)}100%{opacity:0;transform:translateY(-50%) scale(3.2)}}
+.dstage .winner .wbox{opacity:0;transform:scale(.6)}
+.dstage .winner.boom .wbox{opacity:1;transform:none;transition:opacity .5s .25s,transform .9s .2s cubic-bezier(.2,.9,.2,1.25)}
+.dstage .winner .wrays{opacity:0;transition:opacity .4s}
+.dstage .winner.swell .wrays{opacity:.25}
+.dstage .winner.boom .wrays{opacity:.55}
+/* explosion: white flash and shock rings */
+.wflash{position:absolute;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none}
+.winner.boom .wflash{animation:wflash .9s ease-out}
+@keyframes wflash{0%{opacity:.95}100%{opacity:0}}
+.wshock{position:absolute;left:50%;top:50%;z-index:5;pointer-events:none}
+.wshock i{position:absolute;left:0;top:0;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;border:10px solid rgba(255,255,255,.9);opacity:0}
+.winner.boom .wshock i{animation:ring 1.3s cubic-bezier(.1,.6,.3,1) forwards}
+.winner.boom .wshock i:nth-child(2){animation-delay:.12s;border-color:rgba(255,190,200,.8)}
+.winner.boom .wshock i:nth-child(3){animation-delay:.26s;border-width:6px}
+@keyframes ring{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(11);border-width:2px}}
+.dstage.shake{animation:shake .6s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{0%,100%{transform:translate(-50%,-50%) scale(var(--ds))}10%{transform:translate(calc(-50% - 22px),calc(-50% + 10px)) scale(var(--ds))}
+  25%{transform:translate(calc(-50% + 20px),calc(-50% - 14px)) scale(var(--ds))}40%{transform:translate(calc(-50% - 14px),calc(-50% + 8px)) scale(var(--ds))}
+  60%{transform:translate(calc(-50% + 10px),calc(-50% - 6px)) scale(var(--ds))}80%{transform:translate(calc(-50% - 4px),calc(-50% + 3px)) scale(var(--ds))}}
+.dstage .wbox .wc{font-size:34px}
+/* entrance board: same colour beyond the stage edges, so no dark strips on any screen */
+body.m-board{background:radial-gradient(120% 70% at 50% 0%,#a0172b 0%,#7e0f1c 50%,#4a0710 100%) fixed}
+.bstage{box-shadow:none}
+.bcredit{position:absolute;left:0;right:0;bottom:26px;z-index:5;margin:0;text-align:center;font:500 24px/1 IN,system-ui,sans-serif;color:#7e0f1c;letter-spacing:.02em}
+.bcredit button{background:none;border:0;padding:8px 4px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.mname.mcode{font-size:112px;margin-top:8px}
+.dstage .wbox .wbtn{font-size:30px;min-height:84px;padding:0 64px}
+/* lighter: the soft lights need no blur filter (it was costly on phones) */
+.bokeh i{filter:none;will-change:transform,opacity}
+body.m-board .bokeh,body.m-draw .bokeh{display:none}
+.mname.mcode{height:116px;line-height:116px;margin-top:10px}

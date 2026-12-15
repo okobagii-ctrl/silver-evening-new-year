@@ -4,12 +4,23 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   /* ── Glitter snow on a fixed canvas ───────────────────────────── */
+  // weak devices (cheap Android screens) get fewer particles and a 1× canvas, so sound never stutters
+  const LOW = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  const SPR = {};
+  function sprite(c) {   // each star is drawn once into a small bitmap, then stamped — far cheaper than a path per flake
+    if (SPR[c]) return SPR[c];
+    const S = 32, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), r = S / 2 - 1, x = S / 2, y = S / 2;
+    g.fillStyle = c; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r);
+    g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill();
+    return (SPR[c] = cv);
+  }
   function snow(canvas, opts) {
     opts = Object.assign({ density: 1 }, opts || {});
+    if (LOW) opts.density *= 0.5;
     const ctx = canvas.getContext('2d');
     let W = 0, H = 0, dpr = 1, parts = [], bursts = [], raf = 0, last = 0;
     function size() {
-      dpr = Math.min(2, devicePixelRatio || 1);
+      dpr = LOW ? 1 : Math.min(2, devicePixelRatio || 1);
       W = canvas.clientWidth; H = canvas.clientHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -22,11 +33,9 @@
       return { x: rnd(0, W), y: anyY ? rnd(-H * 0.1, H) : rnd(-40, -5), r: glint ? rnd(2.5, 6) : rnd(0.7, 3), glint,
         vy: rnd(12, 42), sway: rnd(8, 26), ph: rnd(0, 6.28), sp: rnd(0.4, 1.3), tw: rnd(1.5, 4), a: rnd(0.45, 1) };
     }
-    function star(x, y, r, a) {
-      ctx.globalAlpha = a;
-      ctx.beginPath();
-      ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
-      ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+    function star(x, y, r, a, c) {
+      if (r <= 0) return;
+      ctx.globalAlpha = a; ctx.drawImage(sprite(c || ctx.fillStyle), x - r, y - r, r * 2, r * 2);
     }
     function frame(t) {
       const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
@@ -37,8 +46,7 @@
         if (p.y > H + 10) Object.assign(p, make(false));
         if (p.glint) {
           const a = p.a * (0.35 + 0.65 * Math.abs(Math.sin(t / 1000 * p.tw + p.ph)));
-          ctx.fillStyle = '#ffffff'; star(x, p.y, p.r, a);
-          ctx.fillStyle = '#e8ecf0'; star(x, p.y, p.r * 0.45, a);
+          star(x, p.y, p.r, a, '#ffffff'); star(x, p.y, p.r * 0.45, a, '#e8ecf0');
         } else {
           ctx.globalAlpha = p.a * 0.85; ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.arc(x, p.y, p.r, 0, 6.283); ctx.fill();
@@ -51,15 +59,16 @@
           if (b.rain) { s.x += Math.sin(b.t * 3 + s.r * 5) * 20 * dt; s.y += s.vy * dt; }
           else { s.vx *= 0.985; s.vy = s.vy * 0.985 + 60 * dt; s.x += s.vx * dt; s.y += s.vy * dt; }
           const a = b.rain ? Math.min(1, (b.life - b.t) / 0.9) : Math.max(0, 1 - b.t / b.life);
-          ctx.fillStyle = s.c; star(s.x, s.y, s.r * (0.6 + 0.4 * Math.sin(b.t * 18 + s.r)), a);
+          star(s.x, s.y, s.r * (0.6 + 0.4 * Math.sin(b.t * 18 + s.r)), a, s.c);
         }
       }
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(frame);
     }
+    const live = () => bursts.reduce((m, b) => m + b.s.length, 0);
     function burst(x, y, n) {
-      const s = [];
-      for (let i = 0; i < (n || 90); i++) {
+      const s = []; n = Math.round((n || 90) * (LOW ? 0.45 : 1)); n = Math.min(n, (LOW ? 500 : 1400) - live());
+      for (let i = 0; i < n; i++) {
         const ang = rnd(0, 6.283), v = rnd(120, 520);
         s.push({ x, y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 120, r: rnd(2, 6), c: Math.random() < 0.18 ? '#ff4d63' : (Math.random() < 0.5 ? '#ffffff' : '#d7dbe0') });
       }
@@ -68,7 +77,8 @@
     }
     function rain(n) {
       const s = [];
-      for (let i = 0; i < (n || 260); i++) s.push({ x: rnd(0, W), y: rnd(-H * 0.9, -10), vx: 0, vy: rnd(160, 380), r: rnd(1.8, 5.5), c: Math.random() < 0.6 ? '#ffffff' : '#dfe3e7' });
+      n = Math.round((n || 260) * (LOW ? 0.4 : 1)); n = Math.min(n, (LOW ? 500 : 1400) - live());
+      for (let i = 0; i < n; i++) s.push({ x: rnd(0, W), y: rnd(-H * 0.9, -10), vx: 0, vy: rnd(160, 380), r: rnd(1.8, 5.5), c: Math.random() < 0.6 ? '#ffffff' : '#dfe3e7' });
       bursts.push({ s, t: 0, life: 4, rain: true });
     }
     new ResizeObserver(size).observe(canvas);
@@ -79,7 +89,7 @@
       if (reduce) return;
       if (document.hidden) cancelAnimationFrame(raf); else { last = 0; raf = requestAnimationFrame(frame); }
     });
-    return { burst: reduce ? () => {} : burst, rain: reduce ? () => {} : rain };
+    return { burst: reduce ? () => {} : burst, rain: reduce ? () => {} : rain, low: LOW };
   }
 
   /* ── Silver fir (SVG string) ──────────────────────────────────── */

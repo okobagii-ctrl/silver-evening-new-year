@@ -21,6 +21,7 @@
   FX.garland($('garlDraw'), { height: 130, drops: false });
   ['bough', 'wbough'].forEach(id => FX.garland($(id), { height: 110, drops: false }));
   const paintSnd = SND.button($('snd'), { music: true });
+  setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => SND.preload(), { timeout: 3000 }) : SND.preload()), 800);
   $('plan').innerHTML = PLAN.svg({ callout: true });
   try { const q = qrcode(0, 'M'); q.addData(SITE); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }).replace('fill="black"', 'fill="#1c1416"'); } catch (e) {}
 
@@ -38,8 +39,8 @@
   // music starts by itself on the first touch (browsers do not allow sound before that)
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => {
     if (isGuest() && !SND.playing && !SND.muted) SND.track('guest').then(paintSnd);
-    else if (current === 'vBoard' && !SND.playing) SND.track('board');
-    else if (current === 'vDraw' && !SND.playing) SND.track('draw');
+    if (current === 'vBoard') { goFull(); if (!SND.playing) SND.track('board'); }
+    if (current === 'vDraw') { goFull(); if (!SND.playing) SND.track('draw'); }
   }, { capture: true, passive: true }));
 
   /* ── countdown to 2026-12-24 18:00 (UTC+8) ───── */
@@ -88,7 +89,7 @@
   function openEnv() {
     if (opened) return; opened = true; SND.unlock();
     if (FX.reduce) return card(true);
-    SND.track('guest'); SND.whoosh(); setTimeout(() => SND.sparkle(0.1), 200); setTimeout(() => SND.shimmer(1.6), 450);
+    SND.track('guest'); SND.whoosh(); setTimeout(() => SND.sparkle(0.1), 250); setTimeout(() => SND.shimmer(1.4), 900);
     env.classList.add('open');
     const r = env.getBoundingClientRect();
     setTimeout(() => snow.burst(r.left + r.width / 2, r.top + r.height * 0.15, 140), 500);
@@ -167,10 +168,17 @@
   const cells = [...$('digits').children];
   function drawDigits() { cells.forEach((c, i) => { c.textContent = code[i] || ''; c.classList.toggle('on', i === code.length); }); }
   const stage = $('bstage');
+  // full screen hides the browser's tabs, address bar and Android buttons, so the stage fills the TV
+  function goFull() {
+    const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (document.fullscreenElement || document.webkitFullscreenElement || !rq) return;
+    try { const p = rq.call(d, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
+  function exitFull() { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} }
   function fitStage() { stage.style.setProperty('--s', Math.min(innerWidth / 1080, innerHeight / 1920)); }
   addEventListener('resize', fitStage);
   $('btl').innerHTML = FX.tree(); $('btr').innerHTML = FX.tree();
-  function boardView() { fitStage(); show('vBoard', 'board'); SND.track('board'); lsSet('mu26_board', '1'); code = ''; drawDigits(); VAULT.load().catch(() => {}); }
+  function boardView() { goFull(); fitStage(); show('vBoard', 'board'); SND.track('board'); lsSet('mu26_board', '1'); code = ''; drawDigits(); VAULT.load().catch(() => {}); }
   function bad(t) { $('kmsg').textContent = t; const d = $('digits'); d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad'); SND.pop(); setTimeout(() => { code = ''; drawDigits(); }, 500); }
   async function submitCode() {
     if (code.length !== 4) return bad('4 оронтой кодоо бүтэн оруулна уу.');
@@ -228,7 +236,9 @@
   }
   function hideWelcome() { if (current === 'vBoard') SND.trackMode('board', 1.5); clearTimeout(wTimer); cancelAnimationFrame(wRaf); const w = $('welcome'); w.classList.remove('show'); w.setAttribute('aria-hidden', 'true'); }
   $('wok').addEventListener('click', hideWelcome);
-  $('lock').addEventListener('click', () => askPass(() => { lsSet('mu26_board', null); location.hash = '#admin'; }));
+  const leaveBoard = () => askPass(() => { lsSet('mu26_board', null); exitFull(); location.hash = '#admin'; });
+  $('lock').addEventListener('click', leaveBoard);
+  $('bAdm').addEventListener('click', leaveBoard);
 
   /* ── attendance ──────────────────────────────── */
   let att = null, aFilter = 'all';
@@ -307,7 +317,7 @@
     requestAnimationFrame(idleLights);
   }
   async function drawView() {
-    fitDraw(); show('vDraw', 'draw'); SND.track('draw'); requestAnimationFrame(idleLights);
+    goFull(); fitDraw(); show('vDraw', 'draw'); SND.track('draw'); requestAnimationFrame(idleLights);
     $('dHint').textContent = 'Жагсаалт ачаалж байна…';
     try { dData = await BACKEND.list(); } catch (e) { if (e.auth) { BACKEND.logout(); location.hash = '#admin'; return; } $('dHint').textContent = 'Холбогдож чадсангүй. Интернэтээ шалгаад хуудсаа дахин ачаална уу.'; return; }
     drawRender();
@@ -317,21 +327,21 @@
   function plaque(i, W) {
     const w = W[i], g = w && dData.guests.find(x => x.c === w.c);
     if (!w) return `<li class="plq empty"><span class="n">${i + 1}</span><span class="t"><span class="nm2">Хэн байх бол?</span></span></li>`;
-    return `<li class="plq${lastWin === w.c ? ' new' : ''}"><span class="n">${i + 1}</span><span class="t"><span class="nm2">${esc(g ? g.n : w.c)}</span><span class="dp">${esc(g && g.d ? g.d : '')}</span></span></li>`;
+    return `<li class="plq${lastWin === w.c ? ' new' : ''}"><span class="n">${i + 1}</span><span class="t"><span class="pc">${esc(w.c)}</span><span class="nm2">${esc(g ? g.n : '')}</span><span class="dp">${esc(g && g.d ? g.d : '')}</span></span></li>`;
   }
   function fitWall() {
-    const wall = $('wall'); let f = 26, n = 0;
+    const wall = $('wall'); let f = 44, n = 0;
     wall.style.setProperty('--wf', f + 'px');
     while (wall.scrollHeight > wall.clientHeight + 1 && f > 8 && n++ < 60) { f -= 0.75; wall.style.setProperty('--wf', f + 'px'); }
   }
   function fitText(el, max) { el.style.fontSize = ''; let f = parseFloat(getComputedStyle(el).fontSize), n = 0; while (el.scrollWidth > max && n++ < 40) { f *= 0.94; el.style.fontSize = f + 'px'; } }
   function setName(txt, dept, idle) {
-    const el = $('dName'); el.textContent = txt; el.classList.toggle('idle', !!idle);
-    $('dDept').textContent = dept || ''; fitText(el, 900);
+    const el = $('dName'); el.textContent = txt; el.classList.toggle('idle', !!idle); el.classList.toggle('mcode', !idle);
+    $('dDept').textContent = dept || ''; if (idle) fitText(el, 900); else el.style.fontSize = '';
   }
   function drawRender() {
     const ws = winSet(), M = members(), W = dData.winners || [];
-    $('wall').innerHTML = M.map(g => `<span class="nm${ws.has(g.c) ? ' won' : ''}" data-c="${esc(g.c)}">${esc(g.n)}</span>`).join('');
+    $('wall').innerHTML = M.slice().sort((a, b) => a.c.localeCompare(b.c)).map(g => `<span class="nm${ws.has(g.c) ? ' won' : ''}" data-c="${esc(g.c)}">${esc(g.c)}</span>`).join('');
     $('dListL').innerHTML = [0, 1, 2, 3, 4].map(i => plaque(i, W)).join('');
     $('dListR').innerHTML = [5, 6, 7, 8, 9].map(i => plaque(i, W)).join('');
     const left = PRIZES - W.length, pool = M.filter(g => !ws.has(g.c)).length;
@@ -354,7 +364,6 @@
     spinning = true; $('dGo').disabled = true; SND.unlock();
     const winner = pool[fairIndex(pool.length)];
     const chips = [...$('wall').querySelectorAll('.nm:not(.won)')];
-    const byC = new Map(dData.guests.map(g => [g.c, g]));
     const N = 64; let prev = null, prevIdx = -1;
     dst.classList.add('spin'); SND.duck(true);
     $('wall').querySelectorAll('.win').forEach(x => x.classList.remove('win'));
@@ -363,26 +372,36 @@
       let el;
       if (i < N - 1) { let k; do k = Math.floor(Math.random() * chips.length); while (chips.length > 1 && k === prevIdx); prevIdx = k; el = chips[k]; }
       else el = $('wall').querySelector(`[data-c="${CSS.escape(winner.c)}"]`);
-      if (el) { el.classList.add(i < N - 1 ? 'hot' : 'win'); prev = i < N - 1 ? el : null; const g = byC.get(el.dataset.c); setName(g ? g.n : '', g ? g.d : '', false); const nm = $('dName'); nm.classList.remove('flick'); void nm.offsetWidth; nm.classList.add('flick'); }
+      if (el) { el.classList.add(i < N - 1 ? 'hot' : 'win'); prev = i < N - 1 ? el : null; setName(el.dataset.c, '', false); const nm = $('dName'); nm.classList.remove('flick'); void nm.offsetWidth; nm.classList.add('flick'); }
       dst.dataset.ph = i & 1; pulse(i % 4 === 0);
     }, () => { dst.classList.remove('spin'); reveal(winner); });
   }
   async function reveal(g) {
-    const n = (dData.winners || []).length + 1;
+    const n = (dData.winners || []).length + 1, w = $('winner');
     $('wP').textContent = 'Мөнгөн шагнал №' + n;
-    $('wN').textContent = g.n; $('wD').textContent = g.d || ''; $('wC').textContent = g.c;
-    const w = $('winner'); w.classList.add('show'); w.setAttribute('aria-hidden', 'false');
+    $('wN').textContent = g.n; $('wD').textContent = g.d || ''; $('wC').textContent = g.c; $('wBig').textContent = g.c;
+    w.classList.remove('boom'); w.classList.add('show', 'swell'); w.setAttribute('aria-hidden', 'false');
     fitText($('wN'), 1700);
-    SND.fanfare(); setTimeout(() => SND.shimmer(2), 300); setTimeout(() => SND.sparkle(0.12), 1300); setTimeout(() => SND.duck(false), 3200);
-    snow.burst(innerWidth / 2, innerHeight * 0.4, 260);
-    setTimeout(() => { snow.burst(innerWidth * 0.2, innerHeight * 0.3, 140); snow.burst(innerWidth * 0.8, innerHeight * 0.3, 140); snow.rain(450); }, 350);
-    setTimeout(() => snow.burst(innerWidth / 2, innerHeight * 0.25, 180), 1100);
+    // 1) the winning code swells in the middle with a growing drum roll
+    const HOLD = 1700;
+    SND.suspense(HOLD / 1000);
+    // 2) explosion: flash, shock rings, shaking stage, sparks — then the name and department
+    setTimeout(() => {
+      w.classList.add('boom'); SND.boom();
+      dst.classList.remove('shake'); void dst.offsetWidth; dst.classList.add('shake');
+      const cx = innerWidth / 2, cy = innerHeight * 0.5;
+      snow.burst(cx, cy, 420);
+      setTimeout(() => { snow.burst(innerWidth * 0.18, innerHeight * 0.35, 160); snow.burst(innerWidth * 0.82, innerHeight * 0.35, 160); }, 250);
+      setTimeout(() => { snow.burst(cx, innerHeight * 0.3, 220); snow.rain(420); }, 900);
+      setTimeout(() => snow.burst(cx, innerHeight * 0.25, 200), 1800);
+      setTimeout(() => SND.duck(false), 4800);
+    }, HOLD);
     dData.winners = (dData.winners || []).concat({ c: g.c, at: Date.now() });
     lastWin = g.c; spinning = false; drawRender();
     try { const r = await BACKEND.win(g.c); if (r && r.winners) { dData = r; drawRender(); } } catch (e) { $('dHint').textContent = 'Азтныг хадгалж чадсангүй — интернэтээ шалгана уу.'; }
   }
   $('dGo').addEventListener('click', spin);
-  $('wClose').addEventListener('click', () => { const w = $('winner'); w.classList.remove('show'); w.setAttribute('aria-hidden', 'true'); lastWin = null; });
+  $('wClose').addEventListener('click', () => { const w = $('winner'); w.classList.remove('show', 'swell', 'boom'); w.setAttribute('aria-hidden', 'true'); lastWin = null; });
   let armed = false;
   $('dReset').addEventListener('click', async e => {
     const b = e.currentTarget;
@@ -395,8 +414,8 @@
   const need = fn => { if (BACKEND.loggedIn) fn(); else location.hash = '#admin'; };
   function route() {
     const h = location.hash;
-    if (h === '#admin') return adminView();
-    if (h === '#attendance') return need(attView);
+    if (h === '#admin') { exitFull(); return adminView(); }
+    if (h === '#attendance') { exitFull(); return need(attView); }
     if (h === '#draw') return need(drawView);
     if (h === '#board') return need(boardView);
     if (lsGet('mu26_board') === '1' && BACKEND.loggedIn) { location.hash = '#board'; return; }

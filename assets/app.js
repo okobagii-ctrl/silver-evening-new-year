@@ -17,9 +17,10 @@
     bk.appendChild(b);
   }
   $('tl').innerHTML = FX.tree(); $('tr').innerHTML = FX.tree();
-  ['garlGate', 'garlEnv', 'garlCard', 'garlBoard', 'garlDraw'].forEach(id => FX.garland($(id), { height: 170 }));
-  ['bough', 'wbough', 'dbough'].forEach(id => FX.garland($(id), { height: 110, drops: false }));
-  SND.button($('snd'), { music: true });
+  ['garlGate', 'garlEnv', 'garlCard', 'garlBoard', 'dbough'].forEach(id => FX.garland($(id), { height: 170 }));
+  FX.garland($('garlDraw'), { height: 130, drops: false });
+  ['bough', 'wbough'].forEach(id => FX.garland($(id), { height: 110, drops: false }));
+  const paintSnd = SND.button($('snd'), { music: true });
   $('plan').innerHTML = PLAN.svg({ callout: true });
   try { const q = qrcode(0, 'M'); q.addData(SITE); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }).replace('fill="black"', 'fill="#1c1416"'); } catch (e) {}
 
@@ -34,6 +35,12 @@
     document.body.className = 'night m-' + mode;
   }
   const isGuest = () => ['vGate', 'vEnv', 'vCard'].includes(current);
+  // music starts by itself on the first touch (browsers do not allow sound before that)
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => {
+    if (isGuest() && !SND.playing && !SND.muted) SND.track('guest').then(paintSnd);
+    else if (current === 'vBoard' && !SND.playing) SND.track('board');
+    else if (current === 'vDraw' && !SND.playing) SND.track('draw');
+  }, { capture: true, passive: true }));
 
   /* ── countdown to 2026-12-24 18:00 (UTC+8) ───── */
   const START = Date.UTC(2026, 11, 24, 10, 0, 0);
@@ -67,7 +74,7 @@
     try { g = await VAULT.open(code); } catch (x) { err.textContent = 'Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.'; $('codeGo').disabled = false; return; }
     $('codeGo').disabled = false;
     if (!g) { err.textContent = 'Код олдсонгүй. Тасгаасаа авсан кодоо шалгана уу.'; f.classList.remove('bad'); void f.offsetWidth; f.classList.add('bad'); SND.pop(); return; }
-    err.textContent = ''; guest = g; lsSet('mu26_code', code); envelope();
+    err.textContent = ''; guest = g; lsSet('mu26_code', code); SND.track('guest'); envelope();
   });
   $('codeIn').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); $('codeErr').textContent = ''; });
 
@@ -81,8 +88,7 @@
   function openEnv() {
     if (opened) return; opened = true; SND.unlock();
     if (FX.reduce) return card(true);
-    SND.whoosh(); setTimeout(() => SND.shimmer(1.6), 250);
-    if (!SND.muted) SND.music(true);
+    SND.track('guest'); SND.whoosh(); setTimeout(() => SND.sparkle(0.1), 200); setTimeout(() => SND.shimmer(1.6), 450);
     env.classList.add('open');
     const r = env.getBoundingClientRect();
     setTimeout(() => snow.burst(r.left + r.width / 2, r.top + r.height * 0.15, 140), 500);
@@ -102,10 +108,10 @@
     $('cDept').textContent = guest.dept || '';
     $('cCode').textContent = guest.code;
     show('vCard', 'guest');
-    const c = $('icard'); c.classList.remove('in'); if (anim) { void c.offsetWidth; c.classList.add('in'); setTimeout(() => { const r = c.getBoundingClientRect(); snow.burst(r.left + r.width / 2, r.top + 60, 120); }, 700); }
+    const c = $('icard'); c.classList.remove('in'); if (anim) { void c.offsetWidth; c.classList.add('in'); SND.reveal(); setTimeout(() => { const r = c.getBoundingClientRect(); snow.burst(r.left + r.width / 2, r.top + 60, 120); }, 700); }
   }
-  $('replay').addEventListener('click', () => { SND.music(false); envelope(); });
-  $('other').addEventListener('click', () => { SND.music(false); lsSet('mu26_code', null); guest = null; $('codeIn').value = ''; gate(); setTimeout(() => $('codeIn').focus(), 50); });
+  $('replay').addEventListener('click', () => envelope());
+  $('other').addEventListener('click', () => { lsSet('mu26_code', null); guest = null; $('codeIn').value = ''; gate(); setTimeout(() => $('codeIn').focus(), 50); });
   const ADDRESS = 'Sonne Plaza, 5 давхар, B event hall — 3, 4-р хорооллын эцсийн уулзвараас баруун тийш 200 метр';
   $('copy').addEventListener('click', async e => {
     const b = e.currentTarget;
@@ -164,7 +170,7 @@
   function fitStage() { stage.style.setProperty('--s', Math.min(innerWidth / 1080, innerHeight / 1920)); }
   addEventListener('resize', fitStage);
   $('btl').innerHTML = FX.tree(); $('btr').innerHTML = FX.tree();
-  function boardView() { fitStage(); show('vBoard', 'board'); lsSet('mu26_board', '1'); code = ''; drawDigits(); VAULT.load().catch(() => {}); }
+  function boardView() { fitStage(); show('vBoard', 'board'); SND.track('board'); lsSet('mu26_board', '1'); code = ''; drawDigits(); VAULT.load().catch(() => {}); }
   function bad(t) { $('kmsg').textContent = t; const d = $('digits'); d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad'); SND.pop(); setTimeout(() => { code = ''; drawDigits(); }, 500); }
   async function submitCode() {
     if (code.length !== 4) return bad('4 оронтой кодоо бүтэн оруулна уу.');
@@ -211,7 +217,7 @@
     $('mplan').innerHTML = PLAN.svg({ target: g.table, here: true });
     const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
     const w = $('welcome'); w.classList.add('show'); w.setAttribute('aria-hidden', 'false');
-    SND.chime(); setTimeout(() => SND.phrase(), 400);
+    SND.trackMode('greet', 0.35); SND.chime(); setTimeout(() => SND.sparkle(0.1), 500);
     snow.burst(innerWidth / 2, innerHeight * 0.3, 180);
     setTimeout(() => { snow.burst(innerWidth * 0.18, innerHeight * 0.22, 80); snow.burst(innerWidth * 0.82, innerHeight * 0.22, 80); snow.rain(200); }, 450);
     clearTimeout(wTimer); cancelAnimationFrame(wRaf);
@@ -220,7 +226,7 @@
     wRaf = requestAnimationFrame(step);
     wTimer = setTimeout(hideWelcome, HOLD);
   }
-  function hideWelcome() { clearTimeout(wTimer); cancelAnimationFrame(wRaf); const w = $('welcome'); w.classList.remove('show'); w.setAttribute('aria-hidden', 'true'); }
+  function hideWelcome() { if (current === 'vBoard') SND.trackMode('board', 1.5); clearTimeout(wTimer); cancelAnimationFrame(wRaf); const w = $('welcome'); w.classList.remove('show'); w.setAttribute('aria-hidden', 'true'); }
   $('wok').addEventListener('click', hideWelcome);
   $('lock').addEventListener('click', () => askPass(() => { lsSet('mu26_board', null); location.hash = '#admin'; }));
 
@@ -277,65 +283,106 @@
 
   /* ── draw ────────────────────────────────────── */
   const PRIZES = 10;
-  let dData = null, spinning = false;
+  let dData = null, spinning = false, lastWin = null;
+  const dst = $('dstage');
+  function fitDraw() { dst.style.setProperty('--ds', Math.min(innerWidth / 1920, innerHeight / 1080)); }
+  addEventListener('resize', fitDraw);
+  // bulbs round the marquee frame
+  (function () {
+    const W = 1016, H = 250, m = 17, gap = 40, pts = [];
+    const run = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), k = Math.round(L / gap); for (let i = 0; i < k; i++) pts.push([x0 + (x1 - x0) * i / k, y0 + (y1 - y0) * i / k]); };
+    run(m, m, W - m, m); run(W - m, m, W - m, H - m); run(W - m, H - m, m, H - m); run(m, H - m, m, m);
+    $('bulbs').innerHTML = pts.map(([x, y]) => `<i style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"></i>`).join('');
+  })();
+  function pulse(strong) { const c = strong ? 'hit' : 'hit2'; dst.classList.remove('hit', 'hit2'); void dst.offsetWidth; dst.classList.add(c); }
+  // idle: the bulbs and beams follow the beat of the song
+  let lastBeat = -2, idleT = 0;
+  function idleLights() {
+    if (current !== 'vDraw') return;
+    if (!spinning) {
+      const b = SND.beat();
+      if (b >= 0 && b !== lastBeat) { lastBeat = b; dst.dataset.ph = b & 1; if (b % 4 === 0) pulse(false); }
+      else if (b < 0) { const t = Math.floor(performance.now() / 492); if (t !== idleT) { idleT = t; dst.dataset.ph = t & 1; } }
+    }
+    requestAnimationFrame(idleLights);
+  }
   async function drawView() {
-    show('vDraw', 'draw'); SND.music(false);
+    fitDraw(); show('vDraw', 'draw'); SND.track('draw'); requestAnimationFrame(idleLights);
     $('dHint').textContent = 'Жагсаалт ачаалж байна…';
     try { dData = await BACKEND.list(); } catch (e) { if (e.auth) { BACKEND.logout(); location.hash = '#admin'; return; } $('dHint').textContent = 'Холбогдож чадсангүй. Интернэтээ шалгаад хуудсаа дахин ачаална уу.'; return; }
     drawRender();
   }
   const members = () => dData.guests.filter(g => g.ue).sort((a, b) => a.n.localeCompare(b.n));
   const winSet = () => new Set((dData.winners || []).map(w => w.c));
-  function drawRender(newC) {
-    const ws = winSet(), M = members();
+  function plaque(i, W) {
+    const w = W[i], g = w && dData.guests.find(x => x.c === w.c);
+    if (!w) return `<li class="plq empty"><span class="n">${i + 1}</span><span class="t"><span class="nm2">Хэн байх бол?</span></span></li>`;
+    return `<li class="plq${lastWin === w.c ? ' new' : ''}"><span class="n">${i + 1}</span><span class="t"><span class="nm2">${esc(g ? g.n : w.c)}</span><span class="dp">${esc(g && g.d ? g.d : '')}</span></span></li>`;
+  }
+  function fitWall() {
+    const wall = $('wall'); let f = 26, n = 0;
+    wall.style.setProperty('--wf', f + 'px');
+    while (wall.scrollHeight > wall.clientHeight + 1 && f > 8 && n++ < 60) { f -= 0.75; wall.style.setProperty('--wf', f + 'px'); }
+  }
+  function fitText(el, max) { el.style.fontSize = ''; let f = parseFloat(getComputedStyle(el).fontSize), n = 0; while (el.scrollWidth > max && n++ < 40) { f *= 0.94; el.style.fontSize = f + 'px'; } }
+  function setName(txt, dept, idle) {
+    const el = $('dName'); el.textContent = txt; el.classList.toggle('idle', !!idle);
+    $('dDept').textContent = dept || ''; fitText(el, 900);
+  }
+  function drawRender() {
+    const ws = winSet(), M = members(), W = dData.winners || [];
     $('wall').innerHTML = M.map(g => `<span class="nm${ws.has(g.c) ? ' won' : ''}" data-c="${esc(g.c)}">${esc(g.n)}</span>`).join('');
-    const W = dData.winners || [];
-    $('dList').innerHTML = Array.from({ length: PRIZES }, (_, i) => {
-      const w = W[i], g = w && dData.guests.find(x => x.c === w.c);
-      return w ? `<li><span class="i">${i + 1}.</span><span>${esc(g ? g.n : w.c)}<small>${esc(g ? (g.d || '') + ' · ' : '')}${esc(w.c)}</small></span></li>` : `<li class="empty"><span class="i">${i + 1}.</span><span>—</span></li>`;
-    }).join('');
+    $('dListL').innerHTML = [0, 1, 2, 3, 4].map(i => plaque(i, W)).join('');
+    $('dListR').innerHTML = [5, 6, 7, 8, 9].map(i => plaque(i, W)).join('');
     const left = PRIZES - W.length, pool = M.filter(g => !ws.has(g.c)).length;
-    $('dPrize').innerHTML = left > 0 ? `Шагнал <b>№${W.length + 1}</b> / ${PRIZES}` : '<b>Бүх шагнал тодорлоо!</b>';
+    $('dPrize').innerHTML = left > 0 ? `Мөнгөн шагнал <b>№${W.length + 1}</b> · ${PRIZES}-аас` : '<b>Бүх шагнал эзнээ оллоо</b>';
+    if (!spinning) setName(left > 0 ? 'Азтан хэн бэ?' : 'Баяр хүргэе!', '', true);
     $('dGo').disabled = spinning || left <= 0 || !pool;
-    $('dHint').textContent = !M.length ? 'ҮЭ-ийн гишүүн жагсаалтад алга.' : (left > 0 ? `${pool} ҮЭ-ийн гишүүн сугалаанд оролцож байна` : '');
+    $('dHint').textContent = !M.length ? 'ҮЭ-ийн гишүүн жагсаалтад алга.' : (left > 0 ? `${pool} ҮЭ-ийн гишүүн оролцож байна · хүн бүрт ижил боломж` : '');
+    requestAnimationFrame(fitWall);
+  }
+  // fair pick: every remaining member has exactly the same chance (crypto random, no modulo bias)
+  function fairIndex(n) {
+    const lim = Math.floor(4294967296 / n) * n, a = new Uint32Array(1);
+    do crypto.getRandomValues(a); while (a[0] >= lim);
+    return a[0] % n;
   }
   function spin() {
     if (spinning || !dData) return;
     const ws = winSet(), pool = members().filter(g => !ws.has(g.c));
     if (!pool.length || (dData.winners || []).length >= PRIZES) return;
     spinning = true; $('dGo').disabled = true; SND.unlock();
-    const winner = pool[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 * pool.length)];
+    const winner = pool[fairIndex(pool.length)];
     const chips = [...$('wall').querySelectorAll('.nm:not(.won)')];
-    const total = FX.reduce ? 1 : 56; let i = 0, prev = null;
-    SND.roll(true);
-    (function step() {
+    const byC = new Map(dData.guests.map(g => [g.c, g]));
+    const N = 64; let prev = null, prevIdx = -1;
+    dst.classList.add('spin'); SND.duck(true);
+    $('wall').querySelectorAll('.win').forEach(x => x.classList.remove('win'));
+    SND.roulette(N, (i) => {
       if (prev) prev.classList.remove('hot');
-      const el = i < total - 1 ? chips[Math.floor(Math.random() * chips.length)] : $('wall').querySelector(`[data-c="${CSS.escape(winner.c)}"]`);
-      if (el) { el.classList.add('hot'); el.scrollIntoView({ block: 'nearest' }); prev = el; }
-      SND.tick(i / total);
-      i++;
-      if (i < total) setTimeout(step, 45 + Math.pow(i / total, 3) * 420);
-      else {
-        SND.roll(false);
-        setTimeout(() => reveal(winner), 700);
-      }
-    })();
+      let el;
+      if (i < N - 1) { let k; do k = Math.floor(Math.random() * chips.length); while (chips.length > 1 && k === prevIdx); prevIdx = k; el = chips[k]; }
+      else el = $('wall').querySelector(`[data-c="${CSS.escape(winner.c)}"]`);
+      if (el) { el.classList.add(i < N - 1 ? 'hot' : 'win'); prev = i < N - 1 ? el : null; const g = byC.get(el.dataset.c); setName(g ? g.n : '', g ? g.d : '', false); const nm = $('dName'); nm.classList.remove('flick'); void nm.offsetWidth; nm.classList.add('flick'); }
+      dst.dataset.ph = i & 1; pulse(i % 4 === 0);
+    }, () => { dst.classList.remove('spin'); reveal(winner); });
   }
   async function reveal(g) {
     const n = (dData.winners || []).length + 1;
     $('wP').textContent = 'Мөнгөн шагнал №' + n;
     $('wN').textContent = g.n; $('wD').textContent = g.d || ''; $('wC').textContent = g.c;
     const w = $('winner'); w.classList.add('show'); w.setAttribute('aria-hidden', 'false');
-    SND.fanfare(); setTimeout(() => SND.phrase(), 1500); setTimeout(() => SND.shimmer(2), 300);
-    snow.burst(innerWidth / 2, innerHeight * 0.4, 240);
-    setTimeout(() => { snow.burst(innerWidth * 0.2, innerHeight * 0.3, 120); snow.burst(innerWidth * 0.8, innerHeight * 0.3, 120); snow.rain(400); }, 350);
-    setTimeout(() => snow.burst(innerWidth / 2, innerHeight * 0.25, 160), 1100);
+    fitText($('wN'), 1700);
+    SND.fanfare(); setTimeout(() => SND.shimmer(2), 300); setTimeout(() => SND.sparkle(0.12), 1300); setTimeout(() => SND.duck(false), 3200);
+    snow.burst(innerWidth / 2, innerHeight * 0.4, 260);
+    setTimeout(() => { snow.burst(innerWidth * 0.2, innerHeight * 0.3, 140); snow.burst(innerWidth * 0.8, innerHeight * 0.3, 140); snow.rain(450); }, 350);
+    setTimeout(() => snow.burst(innerWidth / 2, innerHeight * 0.25, 180), 1100);
     dData.winners = (dData.winners || []).concat({ c: g.c, at: Date.now() });
-    spinning = false; drawRender(g.c);
+    lastWin = g.c; spinning = false; drawRender();
     try { const r = await BACKEND.win(g.c); if (r && r.winners) { dData = r; drawRender(); } } catch (e) { $('dHint').textContent = 'Азтныг хадгалж чадсангүй — интернэтээ шалгана уу.'; }
   }
   $('dGo').addEventListener('click', spin);
-  $('wClose').addEventListener('click', () => { const w = $('winner'); w.classList.remove('show'); w.setAttribute('aria-hidden', 'true'); });
+  $('wClose').addEventListener('click', () => { const w = $('winner'); w.classList.remove('show'); w.setAttribute('aria-hidden', 'true'); lastWin = null; });
   let armed = false;
   $('dReset').addEventListener('click', async e => {
     const b = e.currentTarget;

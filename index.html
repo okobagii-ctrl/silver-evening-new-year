@@ -267,32 +267,43 @@
 
 <!-- ── Draw ───────────────────────────────────────── -->
 <section class="view" id="vDraw" hidden aria-label="Азтан шалгаруулах">
-  <div class="garl" id="garlDraw"></div>
-  <div class="draw">
-    <div class="dmain">
-      <div class="dhead">
-        <div><img src="assets/title-2.webp" alt="Мөнгөн үдэш" class="logot dlogo"><p class="dprize" id="dPrize"></p><h1 class="dtitle foil">10 мөнгөн шагнал</h1></div>
+  <div class="dstage" id="dstage" data-ph="0">
+    <div class="dbeams" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="dfloor" aria-hidden="true"></div>
+    <div class="garl" id="garlDraw"></div>
+    <header class="dtop">
+      <img src="assets/title-2.webp" alt="Мөнгөн үдэш" class="dlogo">
+      <p class="dsub"><span>Дохиолол холбооны II анги</span><b>10 мөнгөн шагнал</b><span>ҮЭ-ийн гишүүдийн сугалаа</span></p>
+    </header>
+    <ol class="plaques l" id="dListL" aria-label="Азтангууд 1–5"></ol>
+    <ol class="plaques r" id="dListR" aria-label="Азтангууд 6–10" start="6"></ol>
+    <main class="dcenter">
+      <div class="marquee" id="marquee">
+        <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+        <div class="mq">
+          <p class="mlabel" id="dPrize"></p>
+          <p class="mname" id="dName" aria-live="polite">Азтан хэн бэ?</p>
+          <p class="mdept" id="dDept"></p>
+        </div>
       </div>
       <div class="wall" id="wall" aria-label="Оролцогчид"></div>
-      <div class="dctl"><button class="btn go" id="dGo" type="button">✦ Азтанг тодруулах</button><span class="dhint" id="dHint"></span></div>
-    </div>
-    <aside class="side">
-      <h2>Азтангууд</h2>
-      <ol id="dList"></ol>
-      <div class="ctl"><a href="#admin">← Админ</a><button type="button" id="dReset">Сугалааг шинээр эхлүүлэх</button></div>
-    </aside>
-  </div>
-  <section class="winner" id="winner" aria-live="assertive" aria-hidden="true">
-    <div class="wbox">
+      <div class="dctl"><button class="dgo" id="dGo" type="button"><span>✦ Азтанг тодруулах</span></button></div>
+      <p class="dhint" id="dHint"></p>
+    </main>
+    <nav class="dadm"><a href="#admin">← Админ</a><button type="button" id="dReset">Сугалааг шинээр эхлүүлэх</button></nav>
+    <section class="winner" id="winner" aria-live="assertive" aria-hidden="true">
+      <div class="wrays" aria-hidden="true"></div>
       <div class="wbough" id="dbough" aria-hidden="true"></div>
-      <p class="p" id="wP"></p>
-      <p class="cg">Баяр хүргэе!</p>
-      <p class="wn" id="wN"></p>
-      <p class="wd" id="wD"></p>
-      <p class="wc" id="wC"></p>
-      <button class="btn wbtn" id="wClose" type="button">Үргэлжлүүлэх</button>
-    </div>
-  </section>
+      <div class="wbox">
+        <p class="p" id="wP"></p>
+        <p class="cg">Баяр хүргэе!</p>
+        <p class="wn" id="wN"></p>
+        <p class="wd" id="wD"></p>
+        <p class="wc" id="wC"></p>
+        <button class="dgo wbtn" id="wClose" type="button"><span>Үргэлжлүүлэх</span></button>
+      </div>
+    </section>
+  </div>
 </section>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">

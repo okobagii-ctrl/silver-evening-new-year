@@ -1,9 +1,13 @@
-/* Мөнгөн үдэш — all sound is synthesised here with Web Audio (no audio files, no copyrighted music).
-   The only melody is "Jingle Bells" (J. L. Pierpont, 1857), which is in the public domain.
+/* Мөнгөн үдэш — sound.
+   • Background music everywhere: "Countdown" (Christmas Music by Infraction, assets/countdown.mp3), looped without a gap
+     and coloured a little differently for each place (guest phone, entrance board, prize-draw screen).
+   • Effects and the prize-draw music are synthesised here with Web Audio and written for this site.
+   • "Jingle Bells" (J. L. Pierpont, 1857, public domain) is kept only as a fallback if the mp3 cannot load.
    Browsers allow sound only after the viewer touches the page, so SND.unlock() runs on the first tap/key. */
 (function () {
   const AC = window.AudioContext || window.webkitAudioContext;
   let ctx = null, master = null, noiseBuf = null, musicBus = null, musicTimer = 0, musicOn = false;
+  let trOn = false;
   let muted = false;
   try { muted = localStorage.getItem('mu26_mute') === '1'; } catch (e) {}
 
@@ -99,8 +103,8 @@
       noise(t + 1.0, 2.4, 0.14, 'highpass', 6000);
       [84, 88, 91, 96].forEach((n, i) => bell(t + 1.0 + i * 0.08, hz(n), 1.8, 0.12));
     },
-    /* Jingle Bells chorus — public domain (1857). */
-    music(on) {
+    /* Jingle Bells chorus — public domain (1857). Fallback only. */
+    jingle(on) {
       if (!ready()) return false;
       if (on === undefined) on = !musicOn;
       if (!on) {
@@ -139,7 +143,178 @@
       for (let b = 0; b < 26; b++) noise(t0 + b * q / 2, 0.09, b % 2 ? 0.035 : 0.06, 'highpass', 7000);
       [60, 64, 67].forEach(n => bell(t0, hz(n), 2.2, .05));
     },
-    get playing() { return musicOn; }
+    get playing() { return musicOn || trOn; }
+  };
+
+  /* ── Background track: "Countdown" ───────────────────────────────────────────
+     The song is in C major at 122 BPM. Bars 9–48 (19.76 s → 59.11 s, exactly 80 beats) repeat with a short
+     equal-power crossfade, so it plays on for as long as needed. Each place gets its own colour. */
+  const TR = { url: 'assets/countdown.mp3', A: 19.761, B: 59.107, xf: 0.45, beat: 0.491825, beat0: 0.088 };
+  const MODES = {
+    guest: { vol: 0.62, lp: 20000, hs: 0, wet: 0.0 },     // the song as it is
+    board: { vol: 0.40, lp: 2300, hs: -2, wet: 0.25 },    // soft and warm in the background at the door
+    greet: { vol: 0.78, lp: 16000, hs: 2.5, wet: 0.12 },  // opens up bright while a guest is greeted
+    draw: { vol: 0.80, lp: 20000, hs: 3.5, wet: 0.38 }    // big and bright in the hall
+  };
+  let trBuf = null, trLoading = null, trNodes = null, trTimer = 0, trNext = 0, trMode = 'guest', trDuck = false, trSegs = [], trFail = false;
+  const UP = new Float32Array(64), DOWN = new Float32Array(64);
+  for (let i = 0; i < 64; i++) { const x = i / 63; UP[i] = Math.sin(x * Math.PI / 2); DOWN[i] = Math.cos(x * Math.PI / 2); }
+  function impulse(sec, decay) {
+    const n = Math.round(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay); }
+    return b;
+  }
+  function trChain() {
+    if (trNodes) return trNodes;
+    const input = ctx.createGain(), lp = ctx.createBiquadFilter(), hs = ctx.createBiquadFilter(), out = ctx.createGain(), conv = ctx.createConvolver(), wet = ctx.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = 0.5;
+    hs.type = 'highshelf'; hs.frequency.value = 5000; hs.gain.value = 0;
+    conv.buffer = impulse(2.6, 2.6); out.gain.value = 0.0001; wet.gain.value = 0;
+    input.connect(lp); lp.connect(hs); hs.connect(out); out.connect(master); out.connect(conv); conv.connect(wet); wet.connect(master);
+    return (trNodes = { input, lp, hs, out, wet });
+  }
+  function trApply(tc) {
+    if (!trNodes) return; const m = MODES[trMode] || MODES.guest, t = now(), c = tc || 0.5;
+    trNodes.out.gain.setTargetAtTime(trOn && !trDuck ? m.vol : 0.0001, t, c);
+    trNodes.lp.frequency.setTargetAtTime(m.lp, t, c); trNodes.hs.gain.setTargetAtTime(m.hs, t, c); trNodes.wet.gain.setTargetAtTime(m.wet, t, c);
+  }
+  function trLoad() {
+    if (trBuf) return Promise.resolve(trBuf);
+    if (!trLoading) trLoading = fetch(TR.url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); }))
+      .then(b => (trBuf = b)).catch(e => { trLoading = null; throw e; });
+    return trLoading;
+  }
+  // one pass through [from, B]; returns the time the next pass must start (A − xf) so both meet at A ≡ B
+  function trSeg(when, from, fadeIn) {
+    const src = ctx.createBufferSource(), g = ctx.createGain(), dur = TR.B - from;
+    src.buffer = trBuf; src.connect(g); g.connect(trChain().input);
+    if (fadeIn) g.gain.setValueCurveAtTime(UP, when, TR.xf); else g.gain.setValueAtTime(1, when);
+    g.gain.setValueCurveAtTime(DOWN, when + dur - TR.xf, TR.xf);
+    src.start(when, from, dur); src.stop(when + dur + 0.05);
+    const seg = { src, g, when, from }; trSegs.push(seg);
+    src.onended = () => { trSegs = trSegs.filter(x => x !== seg); try { g.disconnect(); } catch (e) {} };
+    return when + dur - TR.xf;
+  }
+  function trPump() {
+    clearTimeout(trTimer); if (!trOn || !trBuf) return;
+    while (trNext < now() + 50) trNext = trSeg(trNext, TR.A - TR.xf, true);
+    trTimer = setTimeout(trPump, 12000);
+  }
+  function trStart() {
+    if (trSegs.length) { trPump(); return; }
+    trChain(); trNext = trSeg(now() + 0.08, 0, false); trPump(); trApply(0.8);
+  }
+  function trStop() {
+    trOn = false; clearTimeout(trTimer); if (!trNodes) return; trApply(0.25);
+    const old = trSegs.slice(); setTimeout(() => { if (trOn) return; old.forEach(x => { try { x.src.stop(); } catch (e) {} }); }, 1500);
+    trSegs = [];
+  }
+  Object.assign(SND, {
+    /* Background song in a given place: 'guest' | 'board' | 'greet' | 'draw'. Safe to call again to change the colour. */
+    track(mode) {
+      if (mode) trMode = mode;
+      if (!ready()) return Promise.resolve(false);
+      if (trFail) { musicOn || SND.jingle(true); return Promise.resolve(false); }
+      trOn = true; trDuck = false; trApply();
+      return trLoad().then(() => { if (trOn) { trStart(); trApply(); } return true; })
+        .catch(() => { trFail = true; trOn = false; if (!muted) SND.jingle(true); return false; });
+    },
+    trackMode(mode, tc) { trMode = mode; trApply(tc); },
+    duck(on, tc) { trDuck = !!on; trApply(tc || (on ? 0.25 : 1.2)); },
+    music(on) {
+      if (on === undefined) on = !SND.playing;
+      if (on) return SND.track();
+      trStop(); SND.jingle(false); return false;
+    },
+    /* beat number of the background song right now (−1 if silent) — lets lights pulse on the beat */
+    beat() {
+      if (!trOn || !ctx || !trSegs.length) return -1;
+      const t = now() - (ctx.outputLatency || ctx.baseLatency || 0);
+      let seg = null; for (const x of trSegs) if (x.when <= t && (!seg || x.when > seg.when)) seg = x;
+      if (!seg) return -1;
+      const pos = seg.from + (t - seg.when);
+      return Math.floor((pos - TR.beat0) / TR.beat);
+    },
+    /* a bright bell glissando that sits on top of the song (C major) */
+    sparkle(vol) {
+      if (!ready()) return; const t = now(), v = vol || 0.11;
+      [72, 76, 79, 84, 88, 91, 96, 100].forEach((n, i) => bell(t + i * 0.055, hz(n), 1.5, v * (0.7 + i * 0.05)));
+      noise(t, 1.2, 0.04, 'highpass', 9000);
+    },
+    /* soft "pa-pam" when the invitation card comes up */
+    reveal() {
+      if (!ready()) return; const t = now();
+      [[60, 0], [67, 0], [72, 0], [76, 0.16], [79, 0.16], [84, 0.16]].forEach(([n, d]) => bell(t + d, hz(n), 2.4, 0.07));
+      tone(t, hz(48), 1.6, 0.08, 'triangle', 900);
+    }
+  });
+
+  /* ── Prize-draw music (written for this site) ───────────────────────────────
+     Every step of the name roulette is one note: arpeggios over Am–F–C–G, kick on each 4th step, clap on the 8th,
+     a rising swell, and a slow-down (ritardando) as the winner approaches. Lights use the same clock. */
+  function kick(t, v, out) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+    o.connect(g); g.connect(out || master); o.start(t); o.stop(t + 0.36);
+  }
+  function tom(t, f, v, out) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(g); g.connect(out || master); o.start(t); o.stop(t + 0.65);
+  }
+  const PROG = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60], [50, 53, 57], [55, 59, 62]]; // Am F C G Am F Dm G
+  const ARP = [0, 1, 2, 3, 2, 1, 2, 3];
+  /* plan the steps: n steps, returns absolute times (audio clock) */
+  function plan(n, t0) {
+    const T = [], a = 0.072, b = 0.48, p = 3.1; let t = t0;
+    for (let i = 0; i < n; i++) { T.push(t); t += a + b * Math.pow(i / (n - 1), p); }
+    return T;
+  }
+  SND.roulette = function (n, onStep, onDone) {
+    const audio = ready() && ctx.state === 'running';
+    const clock = audio ? () => ctx.currentTime : () => performance.now() / 1000;
+    const T = plan(n, clock() + 0.12);
+    const end = T[n - 1];
+    if (audio) {
+      const bus = ctx.createGain(); bus.gain.value = 0.95; bus.connect(master);
+      // rising swell under everything
+      const sw = ctx.createBufferSource(), sf = ctx.createBiquadFilter(), sg = ctx.createGain();
+      sw.buffer = noiseBuf; sw.loop = true; sf.type = 'bandpass'; sf.Q.value = 1.4;
+      sf.frequency.setValueAtTime(350, T[0]); sf.frequency.exponentialRampToValueAtTime(5200, end);
+      sg.gain.setValueAtTime(0.0001, T[0]); sg.gain.exponentialRampToValueAtTime(0.09, end - 0.05); sg.gain.exponentialRampToValueAtTime(0.0001, end + 0.25);
+      sw.connect(sf); sf.connect(sg); sg.connect(bus); sw.start(T[0]); sw.stop(end + 0.3);
+      for (let i = 0; i < n; i++) {
+        const t = T[i], iv = i < n - 1 ? T[i + 1] - t : 0.8, last = i >= n - 8;
+        const ch = last ? PROG[7] : PROG[Math.floor(i / 8) % 8];
+        const tones = [ch[0], ch[1], ch[2], ch[0] + 12];
+        const note = tones[ARP[i % 8]] + 12;
+        bell(t, hz(note), Math.min(0.9, 0.25 + iv * 2.2), 0.12 + (i / n) * 0.05, bus);
+        noise(t, 0.035, 0.045, 'highpass', 8500, 0.7, bus);
+        if (i % 4 === 0) kick(t, 0.75, bus);
+        if (i % 8 === 4 && !last) noise(t, 0.12, 0.12, 'bandpass', 1600, 0.9, bus);
+        if (i % 8 === 0 && !last) tone(t, hz(ch[0] - 12), Math.min(2.4, iv * 8.5), 0.12, 'sawtooth', 520, bus);
+        if (i % 8 === 0 && !last) ch.forEach(m => tone(t, hz(m + 12), Math.min(2.4, iv * 8.5), 0.025, 'sawtooth', 1500, bus));
+        if (last) { tom(t, hz(43 + (i - (n - 8))), 0.4, bus); tone(t, hz(55), iv + 0.1, 0.06, 'sawtooth', 700, bus); }
+      }
+      // the landing: G major hit (the fanfare that follows resolves to C)
+      kick(end, 1, bus); noise(end, 1.8, 0.22, 'highpass', 4200, 0.7, bus);
+      [55, 59, 62, 67, 71, 74, 79].forEach(m => bell(end, hz(m + 12), 2.2, 0.07, bus));
+      setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, (end - clock() + 4) * 1000);
+    }
+    // lights follow the same clock; fire each step when its sound reaches the speakers
+    const lat = audio ? (ctx.outputLatency || ctx.baseLatency || 0) : 0;
+    let i = 0, stopped = false;
+    (function frame() {
+      if (stopped) return;
+      const t = clock() - lat + 0.008;
+      while (i < n && t >= T[i]) { onStep(i, i < n - 1 ? T[i + 1] - T[i] : 0); i++; }
+      if (i < n) requestAnimationFrame(frame);
+      else setTimeout(() => onDone && onDone(), 650);
+    })();
+    return { duration: end - clock(), stop() { stopped = true; } };
   };
 
   /* A small round mute/music button any page can drop in: SND.button(el, { music: true }) */
@@ -150,12 +325,12 @@
       on: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg>',
       note: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'
     };
-    function paint() { el.innerHTML = muted ? ICON.off : (o.music && musicOn ? ICON.note : ICON.on); el.setAttribute('aria-label', muted ? 'Дуу асаах' : 'Дуу унтраах'); el.setAttribute('aria-pressed', String(!muted)); }
+    function paint() { el.innerHTML = muted ? ICON.off : (o.music && SND.playing ? ICON.note : ICON.on); el.setAttribute('aria-label', muted ? 'Дуу асаах' : 'Дуу унтраах'); el.setAttribute('aria-pressed', String(!muted)); }
     el.addEventListener('click', () => {
       unlock();
       if (o.music) {
         if (muted) { SND.setMuted(false); SND.music(true); }
-        else if (musicOn) { SND.music(false); SND.setMuted(true); }
+        else if (SND.playing) { SND.music(false); SND.setMuted(true); }
         else SND.music(true);
       } else SND.setMuted(!muted);
       paint();

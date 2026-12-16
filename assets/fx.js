@@ -208,5 +208,79 @@
     draw();
   }
 
-  window.FX = { snow, tree, garland, reduce };
+  /* ── Silver snowflake curtain (replaces the coloured-bauble garland) ─ */
+  const F = n => (+n).toFixed(1);
+  function flakePath(cx, cy, R, rot, v) {
+    const br = v === 1 ? [[.45, .36], [.72, .18]] : v === 2 ? [[.3, .2], [.5, .28], [.7, .2], [.86, .1]] : [[.36, .3], [.6, .23], [.8, .13]];
+    let d = '';
+    for (let k = 0; k < 6; k++) {
+      const a = (rot + k * 60) * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
+      d += `M${F(cx + ux * R * .13)} ${F(cy + uy * R * .13)}L${F(cx + ux * R)} ${F(cy + uy * R)}`;
+      for (const [t, l] of br) {
+        const px = cx + ux * R * t, py = cy + uy * R * t;
+        for (const s of [-1, 1]) { const b = a + s * 58 * Math.PI / 180; d += `M${F(px)} ${F(py)}L${F(px + Math.cos(b) * R * l)} ${F(py + Math.sin(b) * R * l)}`; }
+      }
+    }
+    return d;
+  }
+  const spark = (x, y, r) => { const q = r * .11; return `M${F(x)} ${F(y - r)}Q${F(x + q)} ${F(y - q)} ${F(x + r)} ${F(y)}Q${F(x + q)} ${F(y + q)} ${F(x)} ${F(y + r)}Q${F(x - q)} ${F(y + q)} ${F(x - r)} ${F(y)}Q${F(x - q)} ${F(y - q)} ${F(x)} ${F(y - r)}Z`; };
+  const silverDefs = (id, W, H) => `<linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${F(W * .3)}" y2="${F(H * .6)}" spreadMethod="reflect"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#d4d7dc"/><stop offset=".6" stop-color="#9ba1a9"/><stop offset=".85" stop-color="#eceef1"/><stop offset="1" stop-color="#c3c7cd"/></linearGradient>
+    <filter id="${id}g" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  function frost(el, o) {
+    o = Object.assign({ height: 170, drops: true, swag: true, density: 1 }, o || {});
+    const id = 'f' + (++gid);
+    function draw() {
+      const W = Math.max(320, el.clientWidth), H = o.height, r = seeded(11 + Math.round(W / 50));
+      let band = '', sp = '', drops = '';
+      if (o.swag) for (const [y0, sag, op] of [[1, 12, .95], [0, 22, .55]]) {
+        const seg = Math.max(2, Math.round(W / 230)), sw = W / seg;
+        let d = `M0 ${y0}`;
+        for (let i = 0; i < seg; i++) d += `Q${F(i * sw + sw / 2)} ${F(y0 + 2 * sag)} ${F((i + 1) * sw)} ${y0}`;
+        band += `<path d="${d}" fill="none" stroke="url(#${id}s)" stroke-width="1.4" opacity="${op}"/>`;
+        for (let i = 0; i < seg; i++) for (let t = .07; t < 1; t += .1) {
+          const x = i * sw + t * sw, y = y0 + 2 * sag * t * (1 - t);
+          sp += `<circle class="tw" style="animation-delay:${(r() * 2.4).toFixed(2)}s" cx="${F(x)}" cy="${F(y)}" r="${F(1 + r() * 1.3)}" fill="#fff" filter="url(#${id}g)"/>`;
+        }
+      }
+      // sparkles and small flakes drifting under the band
+      for (let i = 0; i < W / 16 * o.density; i++) {
+        const x = r() * W, y = Math.pow(r(), 1.5) * H * .75, s = 1.6 + r() * 4.4;
+        sp += r() < .55
+          ? `<path class="tw" style="animation-delay:${(r() * 2.4).toFixed(2)}s" d="${spark(x, y, s)}" fill="#fff" filter="url(#${id}g)"/>`
+          : `<path d="${flakePath(x, y, s * 1.4, r() * 60, i % 3)}" fill="none" stroke="url(#${id}s)" stroke-width="${(s * .14).toFixed(2)}" stroke-linecap="round" opacity="${(.45 + r() * .5).toFixed(2)}"/>`;
+      }
+      // silver snowflakes hanging on fine threads
+      if (o.drops) {
+        const n = Math.max(3, Math.round(W / 120));
+        for (let i = 0; i < n; i++) {
+          const x = (W / n) * (i + .5) + (r() - .5) * 36, len = 24 + r() * (H - 86), R = 10 + r() * 11;
+          drops += `<g class="sway" style="transform-origin:${F(x)}px 0;animation-delay:${(-r() * 4).toFixed(2)}s">` +
+            `<line x1="${F(x)}" y1="0" x2="${F(x)}" y2="${F(len)}" stroke="#d5d9dd" stroke-width=".8" opacity=".75"/>` +
+            `<path d="${flakePath(x, len + R, R, r() * 60, i % 3)}" fill="none" stroke="url(#${id}s)" stroke-width="${(R * .1).toFixed(2)}" stroke-linecap="round" filter="url(#${id}g)"/>` +
+            `<circle cx="${F(x)}" cy="${F(len + R)}" r="${F(R * .17)}" fill="#fff"/></g>`;
+        }
+      }
+      el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-hidden="true" style="display:block;overflow:visible"><defs>${silverDefs(id, W, H)}</defs>${band}${sp}${drops}</svg>`;
+    }
+    let lastW = 0;
+    new ResizeObserver(() => { if (Math.abs(el.clientWidth - lastW) > 4) { lastW = el.clientWidth; draw(); } }).observe(el);
+    draw();
+  }
+
+  /* ── Double silver frame with notched corners and corner snowflakes (matches the printed card) ─ */
+  function frame(el) {
+    const id = 'fr' + (++gid);
+    function draw() {
+      const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+      const i1 = 10, i2 = 16, c = 15;
+      const notch = `M${i2 + c} ${i2}H${W - i2 - c}A${c} ${c} 0 0 0 ${W - i2} ${i2 + c}V${H - i2 - c}A${c} ${c} 0 0 0 ${W - i2 - c} ${H - i2}H${i2 + c}A${c} ${c} 0 0 0 ${i2} ${H - i2 - c}V${i2 + c}A${c} ${c} 0 0 0 ${i2 + c} ${i2}Z`;
+      const corners = [[i2, i2], [W - i2, i2], [i2, H - i2], [W - i2, H - i2]].map(([x, y]) => `<path d="${flakePath(x, y, 9, 0, 0)}" fill="none" stroke="url(#${id}s)" stroke-width="1.1" stroke-linecap="round" filter="url(#${id}g)"/>`).join('');
+      el.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true" style="display:block"><defs>${silverDefs(id, W, H)}</defs>` +
+        `<rect x="${i1}" y="${i1}" width="${W - 2 * i1}" height="${H - 2 * i1}" rx="2" fill="none" stroke="url(#${id}s)" stroke-width="1.5"/>` +
+        `<path d="${notch}" fill="none" stroke="url(#${id}s)" stroke-width=".8"/>${corners}</svg>`;
+    }
+    new ResizeObserver(draw).observe(el); draw();
+  }
+
+  window.FX = { snow, tree, garland, frost, frame, reduce };
 })();

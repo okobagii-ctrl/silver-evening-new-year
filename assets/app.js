@@ -17,9 +17,11 @@
     bk.appendChild(b);
   }
   $('tl').innerHTML = FX.tree(); $('tr').innerHTML = FX.tree();
-  ['garlGate', 'garlEnv', 'garlCard', 'garlBoard', 'dbough'].forEach(id => FX.garland($(id), { height: 170 }));
-  FX.garland($('garlDraw'), { height: 130, drops: false });
-  ['bough', 'wbough'].forEach(id => FX.garland($(id), { height: 110, drops: false }));
+  ['garlGate', 'garlEnv', 'garlCard', 'garlBoard', 'dbough'].forEach(id => FX.frost($(id), { height: 170 }));
+  FX.frost($('garlDraw'), { height: 130, drops: false });
+  FX.frost($('wbough'), { height: 110, drops: false });
+  FX.frost($('bough'), { height: 64, drops: false, swag: false, density: .3 });
+  FX.frame($('ifr'));
   const paintSnd = SND.button($('snd'), { music: true });
   setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => SND.preload(), { timeout: 3000 }) : SND.preload()), 800);
   $('plan').innerHTML = PLAN.svg({ callout: true });

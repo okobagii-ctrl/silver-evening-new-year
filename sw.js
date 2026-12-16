@@ -1,7 +1,7 @@
 /* Мөнгөн үдэш — keeps the site (and the entrance board) working without internet once opened. */
-const CACHE = 'mu26-v19';
+const CACHE = 'mu26-v20';
 const FILES = ['./', 'index.html', 'assets/base.css', 'assets/site.css', 'assets/fonts.css', 'assets/fx.js', 'assets/sound.js',
-  'assets/plan.js', 'assets/vault.js', 'assets/backend.js', 'assets/app.js', 'assets/qrcode.js', 'assets/logo.png', 'assets/logo-silver.png', 'assets/title-2.webp', 'assets/silver.webp', 'assets/countdown.mp3', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/guests.enc.json', 'assets/admin.enc.json'];
+  'assets/plan.js', 'assets/vault.js', 'assets/backend.js', 'assets/app.js', 'assets/qrcode.js', 'assets/logo.png', 'assets/logo-silver.png', 'assets/card-front.webp', 'assets/card-back-bg.webp', 'assets/logo-graphite.webp', 'assets/script-logo.webp', 'assets/fonts/badscript-cyr.woff2', 'assets/title-2.webp', 'assets/silver.webp', 'assets/countdown.mp3', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/guests.enc.json', 'assets/admin.enc.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

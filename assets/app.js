@@ -20,8 +20,6 @@
   ['garlGate', 'garlEnv', 'garlCard', 'garlBoard', 'dbough'].forEach(id => FX.frost($(id), { height: 170 }));
   FX.frost($('garlDraw'), { height: 130, drops: false });
   FX.frost($('wbough'), { height: 110, drops: false });
-  FX.frost($('bough'), { height: 64, drops: false, swag: false, density: .3 });
-  FX.frame($('ifr'));
   const paintSnd = SND.button($('snd'), { music: true });
   setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => SND.preload(), { timeout: 3000 }) : SND.preload()), 800);
   $('plan').innerHTML = PLAN.svg({ callout: true });
@@ -106,12 +104,20 @@
   }
   env.addEventListener('click', openEnv);
   env.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnv(); } });
+  let turnT = 0;
+  const turn = () => { clearTimeout(turnT); $('icard').classList.toggle('turned'); };
+  $('flip').addEventListener('click', turn);
+  $('flip').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
+  $('turn').addEventListener('click', turn);
   function card(anim) {
     $('cName').textContent = guest.name;
     $('cDept').textContent = guest.dept || '';
     $('cCode').textContent = guest.code;
     show('vCard', 'guest');
-    const c = $('icard'); c.classList.remove('in'); if (anim) { void c.offsetWidth; c.classList.add('in'); SND.reveal(); setTimeout(() => { const r = c.getBoundingClientRect(); snow.burst(r.left + r.width / 2, r.top + 60, 120); }, 700); }
+    const c = $('icard'); c.classList.remove('in', 'turned'); clearTimeout(turnT);
+    if (anim) { void c.offsetWidth; c.classList.add('in'); SND.reveal(); setTimeout(() => { const r = c.getBoundingClientRect(); snow.burst(r.left + r.width / 2, r.top + 60, 120); }, 700); }
+    // show the front like the printed card, then turn to the personal back side
+    turnT = setTimeout(() => c.classList.add('turned'), anim ? 2300 : 900);
   }
   $('replay').addEventListener('click', () => envelope());
   $('other').addEventListener('click', () => { lsSet('mu26_code', null); guest = null; $('codeIn').value = ''; gate(); setTimeout(() => $('codeIn').focus(), 50); });

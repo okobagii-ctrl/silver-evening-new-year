@@ -631,3 +631,5 @@ body.m-board .bokeh,body.m-draw .bokeh{display:none}
 .binfo{margin:0;padding:calc(2.6*var(--mm)) calc(4.2*var(--mm)) calc(3*var(--mm));font:400 calc(7.4*var(--pt))/1.5 IN,sans-serif;color:#4a4044}
 .binfo .santa{display:inline-block;width:calc(5.2*var(--mm));height:calc(5.2*var(--mm));vertical-align:middle;margin-left:calc(.6*var(--mm))}
 @media (prefers-reduced-motion:reduce){.flip{transition:none}}
+
+.nw{white-space:nowrap}

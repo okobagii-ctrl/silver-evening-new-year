@@ -423,8 +423,9 @@
 
   /* ── share: the invitation link with the official text, and a generic Story image ── */
   // The Story image carries no name and no code: the code is personal and is used in the prize draw.
-  const SHARE_TEXT = 'Эрхэм хүндэт хамтрагч та бүхэн!\n«Мөнгөн үдэш» — Дохиолол холбооны II-р ангийн шинэ жилийн үдэшлэгт урьж байна.\n12 сарын 24, Пүрэв · 18:00 · Sonne Plaza, 5 давхар, B event hall.\n\nЦахим урилгаа нээхийн тулд ахлахаасаа авсан 4 оронтой кодоо оруулна уу. Энэ код азтан шалгаруулахад ашиглагдана — кодоо бусдад дамжуулахгүй байхыг анхаарна уу.';
+  const SHARE_TEXT = 'Эрхэм хүндэт хамт олон оо!\n\nШинэ 2027 оны баярын мэнд хүргэе! ✨\nДохиолол холбооны II-р ангийн «Мөнгөн үдэш» шинэ жилийн баярын цэнгүүнд та бүхнийг хүндэтгэн урьж байна.\n\n📅 2026 оны 12 сарын 24, Пүрэв гараг, 18:00\n📍 Sonne Plaza, 5 давхар, B event hall\n\nЦахим урилгаа доорх холбоосоор нээнэ үү. Хувийн 4 оронтой кодоо тасгийнхаа ахлахаас аваарай.\n🔐 Таны код урилга нээх, ирц бүртгүүлэх, азтан шалгаруулахад ашиглагдана. Кодоо бусдад дамжуулахгүй байхыг анхаарна уу.\n\nХүндэтгэсэн,\nДохиолол холбооны II-р анги';
   function flash(btn, t) { const o = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = t; setTimeout(() => { btn.textContent = o; }, 2200); }
+  $('shareTg').addEventListener('click', () => { location.href = 'https://t.me/share/url?url=' + encodeURIComponent(SITE) + '&text=' + encodeURIComponent(SHARE_TEXT); });
   $('shareLink').addEventListener('click', async e => {
     const b = e.currentTarget;
     if (navigator.share) { try { await navigator.share({ title: 'Мөнгөн үдэш', text: SHARE_TEXT, url: SITE }); } catch (x) {} return; }
@@ -467,69 +468,244 @@
     }, 'image/png');
   });
 
-  /* ── personal Story video: the guest's own invitation with the song, 9 seconds, downloadable ── */
-  // The video shows the name, department and table; the code is not shown, since it is used in the prize draw.
-  function drawStory(x, t, g) {
-    const W = 1080, H = 1920, ease = v => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3);
-    const al = (a, b) => ease((t - a) / (b - a));
-    const bg = x.createRadialGradient(W / 2, 900, 120, W / 2, 960, 1250);
-    bg.addColorStop(0, '#9b1428'); bg.addColorStop(0.5, '#6d0b1b'); bg.addColorStop(1, '#2a0208');
-    x.globalAlpha = 1; x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#f5f1f3';
-    for (let i = 0; i < 90; i++) {
-      const sx = (i * 397) % W, sp = 30 + ((i * 37) % 60), sy = (((i * 613) % H) + (t * sp) / 1000) % H;
-      x.globalAlpha = 0.25 + (i % 5) * 0.12; x.beginPath(); x.arc(sx, sy, 2 + (i % 4), 0, 6.283); x.fill();
-    }
-    x.textAlign = 'center'; x.textBaseline = 'middle';
-    const put = (s, y, font, color, a, maxW) => {
-      if (!s || a <= 0) return;
-      x.save(); x.globalAlpha = a; x.fillStyle = color; x.font = font;
-      if (maxW) { let sz = parseFloat(font.match(/(\d+)px/)[1]); while (x.measureText(s).width > maxW && sz > 20) { sz -= 2; x.font = font.replace(/\d+px/, sz + 'px'); } }
-      x.fillText(s, W / 2, y); x.restore();
-    };
-    put('ШИНЭ ЖИЛИЙН ҮДЭШЛЭГ', 330, '600 38px IN, sans-serif', '#f3d9dd', al(300, 1200), 980);
-    put('Мөнгөн үдэш', 520 + (1 - al(600, 1600)) * 40, 'italic 600 170px CG, Georgia, serif', '#e9ecef', al(600, 1600), 1020);
-    put('Эрхэм хүндэт', 860, '500 44px IN, sans-serif', '#f3dfe2', al(1800, 2400));
-    put(g.name, 990, '600 120px CG, Georgia, serif', '#ffffff', al(2000, 2800), 980);
-    put(g.dept || '', 1100, '500 40px IN, sans-serif', '#f3dfe2', al(3400, 3800), 980);
-    if (g.table) {
-      put('Таны ширээ', 1270, '500 40px IN, sans-serif', '#f3dfe2', al(5000, 5400));
-      put(String(g.table), 1490, '600 300px CG, Georgia, serif', '#ffffff', al(5300, 5900));
-    }
-    put('12 сарын 24 · Пүрэв · 18:00', 1680, '600 42px IN, sans-serif', '#f3dfe2', al(7000, 7400));
-    put('B event hall · Sonne Plaza, 5 давхар', 1745, '500 36px IN, sans-serif', '#e9c3ca', al(7200, 7600), 980);
-    put('Тавтай морил!', 1860, 'italic 600 80px CG, Georgia, serif', '#f4d27a', al(7800, 8400), 980);
+  /* ── Story video: the same envelope → card the guest sees on the site, recorded with the song ──
+     The envelope and the card are copied from the page itself (same pictures, fonts and layout), drawn on a
+     1080×1920 canvas frame by frame and recorded. Only the personal code is hidden: it is used in the prize draw. */
+  const svgImg = (el, w, h) => new Promise(res => {
+    const c = el.cloneNode(true); c.setAttribute('width', Math.round(w)); c.setAttribute('height', Math.round(h));
+    if (!c.getAttribute('xmlns')) c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+  });
+  function offscreen(node, width) {
+    const h = document.createElement('div');
+    h.style.cssText = 'position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-5;width:' + width + 'px';
+    node.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); node.removeAttribute('id');
+    h.appendChild(node); document.body.appendChild(h); return h;
   }
+  // pictures must be loaded before anything is measured, or their boxes have no height yet
+  const imgsReady = node => Promise.all([...node.querySelectorAll('img')].map(i => (i.complete && i.naturalWidth ? Promise.resolve() : i.decode()).catch(() => {})));
+  const TRANSPARENT = c => !c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c);
+  // Paints an element and everything inside it onto x, scaled by S, with (ox, oy) as the root's top-left corner.
+  async function paint(x, root, S, ox, oy, metal) {
+    const o = root.getBoundingClientRect();
+    const R = r => ({ x: ox + (r.left - o.left) * S, y: oy + (r.top - o.top) * S, w: r.width * S, h: r.height * S });
+    const rg = document.createRange();
+    async function walk(el) {
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return;
+      const r = R(el.getBoundingClientRect());
+      const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, el.getBoundingClientRect().height / 2) * S;
+      if (!TRANSPARENT(cs.backgroundColor) && r.w && r.h) {
+        x.save();
+        if (cs.boxShadow !== 'none' && !/inset/.test(cs.boxShadow)) { x.shadowColor = 'rgba(60,30,30,.25)'; x.shadowBlur = 6 * S; x.shadowOffsetY = 2 * S; }
+        x.fillStyle = cs.backgroundColor; x.beginPath(); x.roundRect(r.x, r.y, r.w, r.h, rad); x.fill(); x.restore();
+        if (/inset/.test(cs.boxShadow)) { const m = cs.boxShadow.match(/rgba?\([^)]*\)/); x.strokeStyle = m ? m[0] : '#d9cfc2'; x.lineWidth = Math.max(1, S); x.beginPath(); x.roundRect(r.x + .5, r.y + .5, r.w - 1, r.h - 1, rad); x.stroke(); }
+      }
+      if (/linear-gradient\(90deg/.test(cs.backgroundImage) && !el.childNodes.length) {
+        const g = x.createLinearGradient(r.x, 0, r.x + r.w, 0); g.addColorStop(0, 'rgba(169,174,181,0)'); g.addColorStop(.5, '#a9aeb5'); g.addColorStop(1, 'rgba(169,174,181,0)');
+        x.fillStyle = g; x.fillRect(r.x, r.y, r.w, Math.max(1, r.h));
+      }
+      if (cs.borderTopStyle === 'dashed') { x.save(); x.strokeStyle = cs.borderTopColor; x.lineWidth = Math.max(1, parseFloat(cs.borderTopWidth) * S); x.setLineDash([3 * S, 3 * S]); x.beginPath(); x.moveTo(r.x, r.y); x.lineTo(r.x + r.w, r.y); x.stroke(); x.restore(); }
+      if (el.tagName === 'IMG') {
+        try { await el.decode(); } catch (e) {}
+        x.save(); if (/drop-shadow/.test(cs.filter)) { x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 3 * S; x.shadowOffsetY = 1.5 * S; }
+        if (el.naturalWidth) x.drawImage(el, r.x, r.y, r.w, r.h); x.restore(); return;
+      }
+      if (el.tagName.toLowerCase() === 'svg') { const im = await svgImg(el, r.w, r.h); if (im) x.drawImage(im, r.x, r.y, r.w, r.h); return; }
+      for (const n of el.childNodes) {
+        if (n.nodeType === 1) await walk(n);
+        else if (n.nodeType === 3 && n.textContent.trim()) {
+          const fs = parseFloat(cs.fontSize) * S, s = n.textContent;
+          x.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+          const clear = TRANSPARENT(cs.color) || TRANSPARENT(cs.webkitTextFillColor);
+          const spaced = cs.letterSpacing !== 'normal' && parseFloat(cs.letterSpacing) > 0.5;
+          const re = /\S+/g; let m;
+          while ((m = re.exec(s))) {
+            const parts = spaced ? [...m[0]].map((c, i) => [m.index + i, c]) : [[m.index, m[0]]];
+            for (const [i0, str] of parts) {
+              rg.setStart(n, i0); rg.setEnd(n, i0 + str.length);
+              const rr = rg.getClientRects()[0]; if (!rr) continue;
+              const b = R(rr), mm = x.measureText(str), a = mm.fontBoundingBoxAscent || fs * .8, d = mm.fontBoundingBoxDescent || fs * .2;
+              x.fillStyle = clear ? metal(x, R(el.getBoundingClientRect())) : cs.color;
+              x.fillText(cs.textTransform === 'uppercase' ? str.toUpperCase() : str, b.x, b.y + (b.h - (a + d)) / 2 + a);
+            }
+          }
+        }
+      }
+    }
+    await walk(root);
+  }
+  const darkMetal = (x, r) => { const g = x.createLinearGradient(0, r.y, 0, r.y + r.h); [['#7d838b', 0], ['#33373d', .32], ['#9ea4ac', .52], ['#2c3035', .72], ['#6a7078', 1]].forEach(([c, s]) => g.addColorStop(s, c)); return g; };
+  const lightFoil = (x, r) => { const g = x.createLinearGradient(r.x, 0, r.x + r.w, 0); [['#9ea4aa', 0], ['#f4f5f6', .2], ['#a8aeb4', .38], ['#ffffff', .52], ['#9aa0a6', .7], ['#e3e6e9', .86], ['#9ea4aa', 1]].forEach(([c, s]) => g.addColorStop(s, c)); return g; };
+  const layer = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+
+  async function buildStory(g) {
+    try { await Promise.all(['italic 500 40px CG', 'italic 600 40px CG', '500 40px CG', '600 40px CG', '400 40px CG', '400 20px IN', '500 20px IN', '600 20px IN'].map(f => document.fonts.load(f))); } catch (e) {}
+    const W = 1080, H = 1920;
+    // card: a copy of the invitation laid out at 400 px wide, both faces drawn once into layers
+    const cardEl = $('icard').cloneNode(true); cardEl.classList.remove('in', 'turned'); cardEl.style.width = '400px'; cardEl.style.animation = 'none';
+    const ch = offscreen(cardEl, 400); await imgsReady(cardEl);
+    const flipEl = cardEl.querySelector('.flip'); flipEl.style.transition = 'none'; flipEl.style.transform = 'none';
+    const back = cardEl.querySelector('.face.back'); back.style.transform = 'none';
+    const codeB = cardEl.querySelector('.bcode b'); if (codeB) codeB.textContent = '••••';
+    const CW = 700, cr = cardEl.getBoundingClientRect(), Sc = CW / cr.width, CH = cr.height * Sc;
+    const front = cardEl.querySelector('.face.front');
+    const radC = parseFloat(getComputedStyle(front).borderTopLeftRadius) * Sc;
+    const faceLayer = async el => { const L = layer(CW, CH), x = L.getContext('2d'); x.beginPath(); x.roundRect(0, 0, CW, CH, radC); x.clip(); await paint(x, el, Sc, 0, 0, darkMetal); return L; };
+    back.style.display = 'none'; const cardFront = await faceLayer(front);
+    back.style.display = ''; front.style.display = 'none'; const cardBack = await faceLayer(back);
+    ch.remove();
+    // envelope: a copy at 460 px wide; the moving parts are drawn separately
+    const envEl = $('env').cloneNode(true); envEl.classList.remove('open', 'gone'); envEl.hidden = false; envEl.style.width = '460px'; envEl.style.filter = 'none';
+    envEl.querySelector('.label b').textContent = g.name;
+    const eh = offscreen(envEl, 460); await imgsReady(envEl);
+    const er = envEl.getBoundingClientRect(), EW = 900, Se = EW / er.width, EH = er.height * Se;
+    const rel = el => { const r = el.getBoundingClientRect(); return { x: (r.left - er.left) * Se, y: (r.top - er.top) * Se, w: r.width * Se, h: r.height * Se }; };
+    const innerEl = envEl.querySelector('.inner'), inner = rel(innerEl), logo = innerEl.querySelector('img'), logoR = rel(logo);
+    try { await logo.decode(); } catch (e) {}
+    const frontSvg = await svgImg(envEl.querySelector('svg.front'), EW, EH);
+    const flapR = rel(envEl.querySelector('.flap')), flapSvg = await svgImg(envEl.querySelector('.flap svg'), flapR.w, flapR.h);
+    const sealEl = envEl.querySelector('.seal'), sealR = rel(sealEl), sealSvg = await svgImg(sealEl.querySelector('svg'), sealR.w * .52, sealR.h * .52);
+    const PAD = 260, labelL = layer(EW + PAD * 2, EH + PAD * 2), tapL = layer(EW + PAD * 2, EH + PAD * 2);
+    await paint(labelL.getContext('2d'), envEl.querySelector('.label'), Se, PAD + rel(envEl.querySelector('.label')).x, PAD + rel(envEl.querySelector('.label')).y, lightFoil);
+    const tapBtn = envEl.querySelector('.tap .btn'); tapBtn.style.animation = 'none';
+    await paint(tapL.getContext('2d'), tapBtn, Se, PAD + rel(tapBtn).x, PAD + rel(tapBtn).y, lightFoil);
+    eh.remove();
+    // garland across the top, as on the page
+    let garl = null, garlH = 0; const gs = document.querySelector('#vCard .garl svg') || document.querySelector('.garl svg');
+    if (gs) { const gr = gs.getBoundingClientRect(); if (gr.width) { garlH = gr.height * W / gr.width; garl = await svgImg(gs, W, garlH); } }
+
+    // particles (bursts and falling glitter), fixed seed so every frame is consistent
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const glitter = Array.from({ length: 80 }, () => ({ x: rnd() * W, y: rnd() * H, r: 1.5 + rnd() * 3.5, v: 40 + rnd() * 90, a: .35 + rnd() * .6, s: rnd() * 6 }));
+    const bokeh = Array.from({ length: 7 }, () => ({ x: rnd() * W, y: rnd() * H, r: 60 + rnd() * 120, v: 8 + rnd() * 14, a: .08 + rnd() * .1 }));
+    const bursts = [];
+    const burst = (t0, cx, cy, n) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.283, sp = 250 + rnd() * 900; bursts.push({ t0, x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 300, r: 2 + rnd() * 5, life: 1.2 + rnd() * 1, star: rnd() < .3 }); } };
+
+    const T_OPEN = 1200, T_GONE = T_OPEN + 1450, T_CARD = T_OPEN + 2100, T_FLIP = T_CARD + 2300, DUR = T_FLIP + 4600;
+    const ECX = W / 2, ECY = 860, CX = W / 2, CY = H / 2 + 40;
+    burst(T_OPEN + 500, ECX, ECY - EH * .35, 90); burst(T_GONE, ECX, ECY - EH * .2, 90); burst(T_GONE, ECX - EW / 2, ECY, 40); burst(T_GONE, ECX + EW / 2, ECY, 40);
+    burst(T_CARD + 700, CX, CY - CH / 2 + 120, 90); burst(T_FLIP + 900, CX, CY - CH * .2, 70);
+    const bez = (p1, p2) => t => { let a = 0, b = 1, u = t; for (let i = 0; i < 18; i++) { u = (a + b) / 2; const xx = 3 * (1 - u) * (1 - u) * u * p1[0] + 3 * (1 - u) * u * u * p2[0] + u * u * u; if (xx < t) a = u; else b = u; } return 3 * (1 - u) * (1 - u) * u * p1[1] + 3 * (1 - u) * u * u * p2[1] + u * u * u; };
+    const eFlap = bez([.4, 0], [.2, 1]), eInner = bez([.3, .7], [.2, 1]), eGone = bez([.5, 0], [.3, 1]), eIn = bez([.2, .8], [.2, 1]), eFlip = bez([.3, .7], [.2, 1]);
+    const prog = (t, a, d) => Math.min(1, Math.max(0, (t - a) / d));
+
+    function bg(x, t) {
+      x.save(); x.translate(W / 2, 0); x.scale(1, .75 * H / (1.2 * W));
+      const gr = x.createRadialGradient(0, 0, 0, 0, 0, 1.2 * W); gr.addColorStop(0, '#a0172b'); gr.addColorStop(.5, '#7e0f1c'); gr.addColorStop(1, '#4a0710');
+      x.fillStyle = gr; x.fillRect(-W, 0, 2 * W, 4 * H); x.restore();
+      for (const b of bokeh) { const y = (b.y - b.v * t / 1000 + H * 2) % H; const rg2 = x.createRadialGradient(b.x, y, 0, b.x, y, b.r); rg2.addColorStop(0, `rgba(255,255,255,${b.a})`); rg2.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = rg2; x.fillRect(b.x - b.r, y - b.r, b.r * 2, b.r * 2); }
+      // light rays when the envelope opens
+      const pr = prog(t, T_GONE, 3200);
+      if (pr > 0 && pr < 1) {
+        const op = pr < .25 ? pr / .25 : 1 - (pr - .25) / .75, rot = pr * 40 * Math.PI / 180, sc = .6 + pr * .5, R = 1100 * sc;
+        x.save(); x.translate(W / 2, H * .45); x.rotate(rot);
+        const fade = x.createRadialGradient(0, 0, 0, 0, 0, R); fade.addColorStop(0, `rgba(255,255,255,${.16 * op})`); fade.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = fade;
+        for (let k = 0; k < 20; k++) { const a0 = k * 18 * Math.PI / 180; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, a0, a0 + 6 * Math.PI / 180); x.closePath(); x.fill(); }
+        x.restore();
+      }
+      for (const s of glitter) { const y = (s.y + s.v * t / 1000) % H, xx = s.x + Math.sin(t / 900 + s.s) * 14; x.globalAlpha = s.a * (.6 + .4 * Math.sin(t / 300 + s.s)); x.fillStyle = '#f5f1f3'; x.beginPath(); x.arc(xx, y, s.r, 0, 6.283); x.fill(); }
+      x.globalAlpha = 1;
+      if (garl) x.drawImage(garl, 0, 0, W, garlH);
+    }
+    function envelopeAt(x, t) {
+      const pg = prog(t, T_GONE, 900); if (pg >= 1) return;
+      const op = 1 - prog(t, T_GONE, 700), dy = eGone(pg) * .65 * H, sc = 1 - .1 * eGone(pg);
+      const pf = t < T_OPEN ? 0 : eFlap(prog(t, T_OPEN, 800)), flipped = t >= T_OPEN + 400;
+      x.save(); x.globalAlpha = op; x.translate(ECX, ECY + dy); x.scale(sc, sc); x.translate(-EW / 2, -EH / 2);
+      const flap = () => { const k = Math.cos(pf * Math.PI); if (Math.abs(k) < .01) return; x.save(); x.translate(flapR.x, flapR.y); x.scale(1, k); if (flapSvg) x.drawImage(flapSvg, 0, 0, flapR.w, flapR.h); x.restore(); };
+      // back with its drop shadow
+      x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 40 * Se; x.shadowOffsetY = 30 * Se;
+      const gb = x.createLinearGradient(0, 0, EW * .35, EH); gb.addColorStop(0, '#b51a30'); gb.addColorStop(1, '#86101f'); x.fillStyle = gb;
+      x.beginPath(); x.roundRect(0, 0, EW, EH, 8 * Se); x.fill(); x.restore();
+      if (flipped) flap();
+      // the inner card slides up out of the envelope
+      const iy = inner.y - inner.h * .48 * (t < T_OPEN + 500 ? 0 : eInner(prog(t, T_OPEN + 500, 1100)));
+      x.save(); const gi = x.createRadialGradient(inner.x + inner.w / 2, iy, 0, inner.x + inner.w / 2, iy, inner.w * .9); gi.addColorStop(0, '#a5182d'); gi.addColorStop(1, '#6d0c18');
+      x.fillStyle = gi; x.beginPath(); x.roundRect(inner.x, iy, inner.w, inner.h, 4 * Se); x.fill();
+      x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = Se; x.beginPath(); x.roundRect(inner.x + 5.5 * Se, iy + 5.5 * Se, inner.w - 11 * Se, inner.h - 11 * Se, 2 * Se); x.stroke();
+      if (logo.naturalWidth) x.drawImage(logo, logoR.x, iy + (logoR.y - inner.y), logoR.w, logoR.h); x.restore();
+      if (frontSvg) x.drawImage(frontSvg, 0, 0, EW, EH);
+      if (!flipped) flap();
+      // seal
+      const ps = prog(t, T_OPEN, 350);
+      if (ps < 1) {
+        x.save(); x.globalAlpha *= 1 - ps; x.translate(sealR.x + sealR.w / 2, sealR.y + sealR.h / 2); x.rotate(ps * 40 * Math.PI / 180); x.scale(1 - .5 * ps, 1 - .5 * ps);
+        x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 12 * Se; x.shadowOffsetY = 4 * Se;
+        const gs2 = x.createRadialGradient(-sealR.w * .15, -sealR.h * .2, 0, 0, 0, sealR.w / 2); gs2.addColorStop(0, '#ffffff'); gs2.addColorStop(.45, '#d5d9dd'); gs2.addColorStop(1, '#8f959b');
+        x.fillStyle = gs2; x.beginPath(); x.arc(0, 0, sealR.w / 2, 0, 6.283); x.fill(); x.shadowColor = 'transparent';
+        x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 3 * Se; x.beginPath(); x.arc(0, 0, sealR.w / 2 - 1.5 * Se, 0, 6.283); x.stroke();
+        if (sealSvg) x.drawImage(sealSvg, -sealR.w * .26, -sealR.h * .26, sealR.w * .52, sealR.h * .52); x.restore();
+      }
+      x.drawImage(labelL, -PAD, -PAD);
+      const pt = prog(t, T_OPEN, 300); if (pt < 1) { x.save(); x.globalAlpha *= 1 - pt; const pulse = 1 + .02 * Math.sin(t / 318); x.translate(EW / 2, EH + 78 * Se); x.scale(pulse, pulse); x.drawImage(tapL, -EW / 2 - PAD, -EH - 78 * Se - PAD); x.restore(); }
+      x.restore();
+    }
+    function cardAt(x, t) {
+      if (t < T_CARD) return;
+      const pi = eIn(prog(t, T_CARD, 1100)), pf = eFlip(prog(t, T_FLIP, 900)), ang = pf * Math.PI;
+      const sx = Math.abs(Math.cos(ang)), face = ang < Math.PI / 2 ? cardFront : cardBack;
+      x.save(); x.globalAlpha = pi; x.translate(CX, CY + (1 - pi) * 60 * Sc); const s = .85 + .15 * pi; x.scale(s * Math.max(sx, .002), s);
+      x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 60 * Sc * .6; x.shadowOffsetY = 30 * Sc * .6;
+      x.drawImage(face, -CW / 2, -CH / 2); x.restore();
+    }
+    function sparks(x, t) {
+      for (const p of bursts) {
+        const u = (t - p.t0) / 1000; if (u < 0 || u > p.life) continue;
+        const px = p.x + p.vx * u * .6, py = p.y + p.vy * u * .6 + 420 * u * u, a = 1 - u / p.life;
+        x.globalAlpha = a; x.fillStyle = p.star ? '#ffffff' : '#e9ecef';
+        if (p.star) { x.save(); x.translate(px, py); x.rotate(u * 3); x.fillRect(-p.r * 1.6, -p.r * .25, p.r * 3.2, p.r * .5); x.fillRect(-p.r * .25, -p.r * 1.6, p.r * .5, p.r * 3.2); x.restore(); }
+        else { x.beginPath(); x.arc(px, py, p.r * .7, 0, 6.283); x.fill(); }
+      }
+      x.globalAlpha = 1;
+    }
+    return { W, H, DUR, T_OPEN, frame(x, t) { bg(x, t); envelopeAt(x, t); cardAt(x, t); sparks(x, t); } };
+  }
+
   async function storyVideo() {
     const b = $('storyVid'); if (!guest || b.disabled) return;
-    const label = b.textContent; b.disabled = true; b.textContent = 'Бичиж байна… 9 сек';
+    const label = b.textContent; b.disabled = true; b.textContent = 'Бэлдэж байна…';
     const g = guest;
+    // the sound has to start from this tap (phones allow audio only after a touch)
+    const ACtx = window.AudioContext || window.webkitAudioContext;
     let actx = null, src = null, fail = false;
+    try { actx = new ACtx(); actx.resume(); } catch (e) {}
     try {
-      await Promise.all([document.fonts.load('600 150px CG'), document.fonts.load('500 40px IN')]).catch(() => {});
-      const ab = await (await fetch('assets/countdown.mp3')).arrayBuffer();
-      actx = new (window.AudioContext || window.webkitAudioContext)();
-      const buf = await new Promise((res, rej) => { const p = actx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); });
-      const dest = actx.createMediaStreamDestination();
-      src = actx.createBufferSource(); src.buffer = buf;
-      const gain = actx.createGain(); gain.gain.setValueAtTime(1, actx.currentTime + 8.1); gain.gain.linearRampToValueAtTime(0, actx.currentTime + 9);
-      src.connect(gain); gain.connect(dest);
-      const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const x = cv.getContext('2d');
-      const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-      const type = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
-      const rec = new MediaRecorder(stream, type ? { mimeType: type } : {});
+      const st = await buildStory(g);
+      const cv = document.createElement('canvas'); cv.width = st.W; cv.height = st.H; const x = cv.getContext('2d');
+      st.frame(x, 0);
+      const tracks = [...cv.captureStream(30).getVideoTracks()];
+      if (actx) {
+        const ab = await (await fetch('assets/countdown.mp3')).arrayBuffer();
+        const buf = await new Promise((res, rej) => { const p = actx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); });
+        const dest = actx.createMediaStreamDestination(), gain = actx.createGain();
+        src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); gain.connect(dest);
+        tracks.push(...dest.stream.getAudioTracks());
+        var startAudio = () => { const t0 = actx.currentTime, end = t0 + st.DUR / 1000; gain.gain.setValueAtTime(0.0001, t0); gain.gain.exponentialRampToValueAtTime(1, t0 + 0.4); gain.gain.setValueAtTime(1, end - 1); gain.gain.linearRampToValueAtTime(0, end); src.start(t0, 0); };
+      }
+      const type = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+      const rec = new MediaRecorder(new MediaStream(tracks), Object.assign({ videoBitsPerSecond: 8000000 }, type ? { mimeType: type } : {}));
       const chunks = []; rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       const stopped = new Promise(r => { rec.onstop = r; });
-      rec.start(250); src.start(actx.currentTime + 0.05);
-      const T0 = performance.now(), DUR = 9000;
-      await new Promise(resolve => { const f = () => { const t = performance.now() - T0; drawStory(x, t, g); if (t < DUR) requestAnimationFrame(f); else resolve(); }; f(); });
+      rec.start(250); if (typeof startAudio === 'function') startAudio();
+      const T0 = performance.now();
+      await new Promise(resolve => {
+        const f = () => {
+          const t = performance.now() - T0; st.frame(x, Math.min(t, st.DUR));
+          b.textContent = 'Бичиж байна… ' + Math.max(0, Math.ceil((st.DUR - t) / 1000)) + ' сек';
+          if (t < st.DUR) requestAnimationFrame(f); else resolve();
+        };
+        f();
+      });
       rec.stop(); await stopped;
-      const mime = rec.mimeType || 'video/webm';
+      const mime = (rec.mimeType || type || 'video/webm').split(';')[0];
       const blob = new Blob(chunks, { type: mime });
-      const file = new File([blob], 'monggon-udesh-urilga.' + (mime.includes('mp4') ? 'mp4' : 'webm'), { type: mime });
+      const file = new File([blob], 'Mongon-udesh-urilga.' + (mime.includes('mp4') ? 'mp4' : 'webm'), { type: mime });
+      b.textContent = label;
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Мөнгөн үдэш' }); return; } catch (x2) { if (x2 && x2.name === 'AbortError') return; } }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
-    } catch (e) { fail = true; console.error("story video", e); }
+    } catch (e) { fail = true; console.error('story video', e); }
     finally {
       try { src && src.stop(); } catch (x3) {} try { actx && actx.close(); } catch (x4) {}
       b.disabled = false; b.textContent = fail ? 'Бичлэг хийж чадсангүй' : label;

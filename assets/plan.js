@@ -4,8 +4,8 @@
    stage + screen in front of the tables; WC and smoking room on the left. */
 (function () {
   const F = 'font-family="IN,Inter,sans-serif"';
-  // 16 tables: 5 + 5 + 6 (rows of five are spaced a little wider so all three rows have the same width)
-  const ROWS = [[150, 5, 110], [250, 5, 110], [350, 6, 92]];
+  // 15 tables: 5 + 5 + 5
+  const ROWS = [[150, 5, 110], [250, 5, 110], [350, 5, 110]];
   const TABLES = [];
   for (const [y, n, g] of ROWS) for (let i = 0; i < n; i++) TABLES.push({ x: 450 - (n - 1) * g / 2 + i * g, y });
   const AISLE = { 150: 200, 250: 300, 350: 400 };

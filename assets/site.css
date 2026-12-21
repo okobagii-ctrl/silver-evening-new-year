@@ -633,3 +633,12 @@ body.m-board .bokeh,body.m-draw .bokeh{display:none}
 @media (prefers-reduced-motion:reduce){.flip{transition:none}}
 
 .nw{white-space:nowrap}
+/* programme: two parts, in order, no times */
+.pstart{margin:14px 0 0;font:500 16px/1.4 IN,system-ui,sans-serif;color:var(--mute)}
+.pstart b{font:600 22px/1 CG,Georgia,serif;color:var(--red);margin-left:4px}
+.pparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 40px;margin-top:18px}
+.ppart h3{margin:0 0 6px;font:600 20px/1.2 CG,Georgia,serif;color:var(--red)}
+.prog2{list-style:none;margin:0;padding:0}
+.prog2 li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.4}
+.prog2 li:last-child{border-bottom:1px solid var(--line)}
+.prog2 .n{font:600 16px/1.4 CG,Georgia,serif;color:var(--red);text-align:right}

@@ -480,7 +480,8 @@
   function offscreen(node, width) {
     const h = document.createElement('div');
     h.style.cssText = 'position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-5;width:' + width + 'px';
-    node.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); node.removeAttribute('id');
+    // ids are dropped from the copy, except inside drawings, whose gradients are found by id
+    node.querySelectorAll('[id]').forEach(e => { if (!e.closest('svg')) e.removeAttribute('id'); }); node.removeAttribute('id');
     h.appendChild(node); document.body.appendChild(h); return h;
   }
   // pictures must be loaded before anything is measured, or their boxes have no height yet
@@ -541,7 +542,9 @@
   const layer = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
 
   async function buildStory(g) {
-    try { await Promise.all(['italic 500 40px CG', 'italic 600 40px CG', '500 40px CG', '600 40px CG', '400 40px CG', '400 20px IN', '500 20px IN', '600 20px IN'].map(f => document.fonts.load(f))); } catch (e) {}
+    // load the font files that hold every letter used (Mongolian Ө, Ү sit in a separate file)
+    const txt = (g.name || '') + (g.dept || '') + 'ӨөҮүЁё АБВГДабвгд0123456789«»·';
+    try { await Promise.all(['italic 500 40px CG', 'italic 600 40px CG', '500 40px CG', '600 40px CG', '400 40px CG', '400 20px IN', '500 20px IN', '600 20px IN'].map(f => document.fonts.load(f, txt))); } catch (e) {}
     const W = 1080, H = 1920;
     // card: a copy of the invitation laid out at 400 px wide, both faces drawn once into layers
     const cardEl = $('icard').cloneNode(true); cardEl.classList.remove('in', 'turned'); cardEl.style.width = '400px'; cardEl.style.animation = 'none';

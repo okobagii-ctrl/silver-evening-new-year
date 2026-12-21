@@ -7,7 +7,8 @@
   // 15 tables: 5 + 5 + 5
   const ROWS = [[150, 5, 110], [250, 5, 110], [350, 5, 110]];
   const TABLES = [];
-  for (const [y, n, g] of ROWS) for (let i = 0; i < n; i++) TABLES.push({ x: 450 - (n - 1) * g / 2 + i * g, y });
+  // numbering runs right-to-left in each row, so the diagram matches the real hall (table 1 on the right)
+  for (const [y, n, g] of ROWS) for (let i = 0; i < n; i++) TABLES.push({ x: 450 - (n - 1) * g / 2 + (n - 1 - i) * g, y });
   const AISLE = { 150: 200, 250: 300, 350: 400 };
   const BOARD = { x: 494, y: 466 };
 

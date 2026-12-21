@@ -650,3 +650,11 @@ body.m-board .bokeh,body.m-draw .bokeh{display:none}
 .plq.grand{box-shadow:0 0 0 2px #f4d27a,0 0 30px rgba(244,210,122,.55)}
 .plq.grand .n{background:linear-gradient(#fff3c4,#d9a441);color:#5b0a17}
 .winner.grand #wP{color:#f4d27a;font-weight:700}
+
+/* ── draw v4: a much lighter reveal so weak TV screens never stutter ── */
+.dstage::before{display:none}               /* drop the blended silver texture layer */
+.dstage .winner .wrays{display:none}        /* drop the huge spinning ray layer (biggest cost) */
+.dstage .winner .wbig{z-index:4;text-shadow:0 0 40px rgba(255,255,255,.6)}
+.dstage .winner .wbox{z-index:8}            /* the winner's name always sits above the swelling code */
+.dstage.shake{animation-duration:.45s}
+.dstage.spin .dbeams i{animation-duration:2.4s}

@@ -95,9 +95,8 @@
     setTimeout(() => snow.burst(r.left + r.width / 2, r.top + r.height * 0.15, 140), 500);
     setTimeout(() => {
       const ry = $('rays'); ry.classList.remove('go'); void ry.offsetWidth; ry.classList.add('go');
-      snow.burst(r.left + r.width / 2, r.top + r.height * 0.3, 200);
-      snow.burst(r.left, r.top + r.height * 0.5, 80); snow.burst(r.right, r.top + r.height * 0.5, 80);
-      snow.rain(320);
+      snow.burst(r.left + r.width / 2, r.top + r.height * 0.3, 140);
+      snow.burst(r.left, r.top + r.height * 0.5, 60); snow.burst(r.right, r.top + r.height * 0.5, 60);
       env.classList.add('gone');
     }, 1450);
     setTimeout(() => card(true), 2100);
@@ -234,8 +233,8 @@
     const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
     const w = $('welcome'); w.classList.add('show'); w.setAttribute('aria-hidden', 'false');
     SND.trackMode('greet', 0.35); SND.chime(); setTimeout(() => SND.sparkle(0.1), 500);
-    snow.burst(innerWidth / 2, innerHeight * 0.3, 180);
-    setTimeout(() => { snow.burst(innerWidth * 0.18, innerHeight * 0.22, 80); snow.burst(innerWidth * 0.82, innerHeight * 0.22, 80); snow.rain(200); }, 450);
+    snow.burst(innerWidth / 2, innerHeight * 0.3, 130);
+    setTimeout(() => { snow.burst(innerWidth * 0.2, innerHeight * 0.22, 60); snow.burst(innerWidth * 0.8, innerHeight * 0.22, 60); }, 450);
     clearTimeout(wTimer); cancelAnimationFrame(wRaf);
     const t0 = performance.now(), bar = $('wbar');
     const step = now => { const p = Math.min(1, (now - t0) / HOLD); bar.style.width = (p * 100) + '%'; if (p < 1) wRaf = requestAnimationFrame(step); };
@@ -300,9 +299,11 @@
   });
 
   /* ── draw ────────────────────────────────────── */
-  const PRIZES = 12;
+  const PRIZES = 9;
   // 11 vouchers of 500 000₮ and one grand prize of 1 000 000₮, drawn last
-  const prizeOf = n => (n === PRIZES ? { v: '1 000 000₮', grand: true } : { v: '500 000₮', grand: false });
+  const prizeOf = n => (n === PRIZES
+    ? { short: '1 000 000₮', full: 'Номингийн 1 000 000₮-ийн эрхийн бичиг', grand: true }
+    : { short: '500 000₮', full: 'Номингийн 500 000₮-ийн эрхийн бичиг', grand: false });
   let dData = null, spinning = false, lastWin = null;
   const dst = $('dstage');
   function fitDraw() { dst.style.setProperty('--ds', Math.min(innerWidth / 1920, innerHeight / 1080)); }
@@ -352,10 +353,10 @@
   function drawRender() {
     const ws = winSet(), M = members(), W = dData.winners || [];
     $('wall').innerHTML = M.slice().sort((a, b) => a.c.localeCompare(b.c)).map(g => `<span class="nm${ws.has(g.c) ? ' won' : ''}" data-c="${esc(g.c)}">${esc(g.c)}</span>`).join('');
-    $('dListL').innerHTML = [0, 1, 2, 3, 4, 5].map(i => plaque(i, W)).join('');
-    $('dListR').innerHTML = [6, 7, 8, 9, 10, 11].map(i => plaque(i, W)).join('');
+    $('dListL').innerHTML = [0, 1, 2, 3, 4].map(i => plaque(i, W)).join('');
+    $('dListR').innerHTML = [5, 6, 7, 8].map(i => plaque(i, W)).join('');
     const left = PRIZES - W.length, pool = M.filter(g => !ws.has(g.c)).length;
-    $('dPrize').innerHTML = left > 0 ? `Шагнал <b>№${W.length + 1}</b> · ${PRIZES}-аас · ${prizeOf(W.length + 1).v}` : '<b>Бүх шагнал эзнээ оллоо</b>';
+    $('dPrize').innerHTML = left > 0 ? `Шагнал <b>№${W.length + 1}</b> · ${PRIZES}-аас · ${prizeOf(W.length + 1).short}` : '<b>Бүх шагнал эзнээ оллоо</b>';
     if (!spinning) setName(left > 0 ? 'Азтан хэн бэ?' : 'Баяр хүргэе!', '', true);
     $('dGo').disabled = spinning || left <= 0 || !pool;
     $('dHint').textContent = !M.length ? 'ҮЭ-ийн гишүүн жагсаалтад алга.' : (left > 0 ? `${pool} ҮЭ-ийн гишүүн оролцож байна · хүн бүрт ижил боломж` : '');
@@ -388,7 +389,8 @@
   }
   async function reveal(g) {
     const n = (dData.winners || []).length + 1, w = $('winner');
-    const pz = prizeOf(n); $('wP').textContent = 'Шагнал №' + n + ' · ' + pz.v + ' эрхийн бичиг'; w.classList.toggle('grand', pz.grand);
+    const pz = prizeOf(n); $('wP').textContent = 'Шагнал №' + n + ' · ' + pz.full; w.classList.toggle('grand', pz.grand);
+    $('wBig').style.visibility = '';
     $('wN').textContent = g.n; $('wD').textContent = g.d || ''; $('wC').textContent = g.c; $('wBig').textContent = g.c;
     w.classList.remove('boom'); w.classList.add('show', 'swell'); w.setAttribute('aria-hidden', 'false');
     fitText($('wN'), 1700);
@@ -400,11 +402,10 @@
       w.classList.add('boom'); SND.boom();
       dst.classList.remove('shake'); void dst.offsetWidth; dst.classList.add('shake');
       const cx = innerWidth / 2, cy = innerHeight * 0.5;
-      snow.burst(cx, cy, 420);
-      setTimeout(() => { snow.burst(innerWidth * 0.18, innerHeight * 0.35, 160); snow.burst(innerWidth * 0.82, innerHeight * 0.35, 160); }, 250);
-      setTimeout(() => { snow.burst(cx, innerHeight * 0.3, 220); snow.rain(420); }, 900);
-      setTimeout(() => snow.burst(cx, innerHeight * 0.25, 200), 1800);
-      setTimeout(() => SND.duck(false), 4800);
+      snow.burst(cx, cy, pz.grand ? 200 : 150);
+      setTimeout(() => { snow.burst(innerWidth * 0.22, innerHeight * 0.4, 80); snow.burst(innerWidth * 0.78, innerHeight * 0.4, 80); }, 300);
+      setTimeout(() => { $('wBig').style.visibility = 'hidden'; }, 700);  // the swollen code is gone; only the name remains
+      setTimeout(() => SND.duck(false), 4000);
     }, HOLD);
     dData.winners = (dData.winners || []).concat({ c: g.c, at: Date.now() });
     lastWin = g.c; spinning = false; drawRender();

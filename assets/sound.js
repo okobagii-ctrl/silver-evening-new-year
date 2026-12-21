@@ -150,14 +150,20 @@
   /* ── Background track: "Countdown" ───────────────────────────────────────────
      The song is in C major at 122 BPM. Bars 9–48 (19.76 s → 59.11 s, exactly 80 beats) repeat with a short
      equal-power crossfade, so it plays on for as long as needed. Each place gets its own colour. */
-  const TR = { url: 'assets/countdown.mp3', A: 19.761, B: 59.107, xf: 0.45, beat: 0.491825, beat0: 0.088 };
+  // cd: the Countdown song (loops bars 9–48). xm: the draw track, looped whole on a beat boundary (A = 0, lead = 0).
+  const TRACKS = {
+    cd: { url: 'assets/countdown.mp3', A: 19.761, B: 59.107, lead: 0.45, xf: 0.45, beat: 0.491825, beat0: 0.088 },
+    xm: { url: 'assets/draw.mp3', A: 0, B: 73.932, lead: 0, xf: 0.45, beat: 0.412869, beat0: 1.68 }
+  };
+  let TR = TRACKS.cd;
   const MODES = {
     guest: { vol: 0.62, lp: 20000, hs: 0, wet: 0.0 },     // the song as it is
     board: { vol: 0.40, lp: 2300, hs: -2, wet: 0.25 },    // soft and warm in the background at the door
     greet: { vol: 0.78, lp: 16000, hs: 2.5, wet: 0.12 },  // opens up bright while a guest is greeted
     draw: { vol: 0.80, lp: 20000, hs: 3.5, wet: 0.38 }    // big and bright in the hall
   };
-  let trBuf = null, trLoading = null, trNodes = null, trTimer = 0, trNext = 0, trMode = 'guest', trDuck = false, trSegs = [], trFail = false;
+  const bufs = {}, trLoading = {};
+  let trName = 'cd', trNodes = null, trTimer = 0, trNext = 0, trMode = 'guest', trDuck = false, trSegs = [], trFail = false;
   const UP = new Float32Array(64), DOWN = new Float32Array(64);
   for (let i = 0; i < 64; i++) { const x = i / 63; UP[i] = Math.sin(x * Math.PI / 2); DOWN[i] = Math.cos(x * Math.PI / 2); }
   function trChain() {
@@ -177,17 +183,25 @@
     trNodes.out.gain.setTargetAtTime(trOn && !trDuck ? m.vol : 0.0001, t, c);
     trNodes.lp.frequency.setTargetAtTime(m.lp, t, c); trNodes.hs.gain.setTargetAtTime(m.hs, t, c); trNodes.wet.gain.setTargetAtTime(m.wet, t, c);
   }
-  function trLoad() {
-    if (trBuf) return Promise.resolve(trBuf);
-    if (!trLoading) trLoading = fetch(TR.url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+  function trLoad(name) {
+    name = name || trName; const cfg = TRACKS[name];
+    if (bufs[name]) return Promise.resolve(bufs[name]);
+    if (!trLoading[name]) trLoading[name] = fetch(cfg.url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
       .then(ab => new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); }))
-      .then(b => (trBuf = b)).catch(e => { trLoading = null; throw e; });
-    return trLoading;
+      .then(b => (bufs[name] = b)).catch(e => { trLoading[name] = null; throw e; });
+    return trLoading[name];
+  }
+  // switch the song (the old one fades out quickly); the new one starts from its own beginning
+  function trSwitch(name) {
+    if (name === trName) return;
+    const old = trSegs.slice(); trSegs = []; clearTimeout(trTimer);
+    old.forEach(x => { try { x.g.gain.setTargetAtTime(0.0001, now(), 0.04); } catch (e) {} setTimeout(() => { try { x.src.stop(); } catch (e) {} }, 300); });
+    trName = name; TR = TRACKS[name];
   }
   // one pass through [from, B]; returns the time the next pass must start (A − xf) so both meet at A ≡ B
   function trSeg(when, from, fadeIn) {
     const src = ctx.createBufferSource(), g = ctx.createGain(), dur = TR.B - from;
-    src.buffer = trBuf; src.connect(g); g.connect(trChain().input);
+    src.buffer = bufs[trName]; src.connect(g); g.connect(trChain().input);
     if (fadeIn) g.gain.setValueCurveAtTime(UP, when, TR.xf); else g.gain.setValueAtTime(1, when);
     g.gain.setValueCurveAtTime(DOWN, when + dur - TR.xf, TR.xf);
     src.start(when, from, dur); src.stop(when + dur + 0.05);
@@ -196,8 +210,8 @@
     return when + dur - TR.xf;
   }
   function trPump() {
-    clearTimeout(trTimer); if (!trOn || !trBuf) return;
-    while (trNext < now() + 50) trNext = trSeg(trNext, TR.A - TR.xf, true);
+    clearTimeout(trTimer); if (!trOn || !bufs[trName]) return;
+    while (trNext < now() + 50) trNext = trSeg(trNext, TR.A - TR.lead, true);
     trTimer = setTimeout(trPump, 12000);
   }
   function trStart() {
@@ -211,14 +225,16 @@
   }
   Object.assign(SND, {
     /* fetch and decode the song early (before the first tap), so nothing heavy happens while effects play */
-    preload() { if (!AC || trBuf || trFail) return; try { init(); trLoad().catch(() => {}); } catch (e) {} },
+    preload() { if (!AC || trFail) return; try { init(); trLoad('cd').catch(() => {}); trLoad('xm').catch(() => {}); } catch (e) {} },
     /* Background song in a given place: 'guest' | 'board' | 'greet' | 'draw'. Safe to call again to change the colour. */
     track(mode) {
       if (mode) trMode = mode;
+      const want = trMode === 'draw' ? 'xm' : 'cd';
       if (!ready()) return Promise.resolve(false);
       if (trFail) { musicOn || SND.jingle(true); return Promise.resolve(false); }
       trOn = true; trDuck = false; trApply();
-      return trLoad().then(() => { if (trOn) { trStart(); trApply(); } return true; })
+      trSwitch(want);
+      return trLoad(want).then(() => { if (trOn && trName === want) { trStart(); trApply(); } return true; })
         .catch(() => { trFail = true; trOn = false; if (!muted) SND.jingle(true); return false; });
     },
     trackMode(mode, tc) { trMode = mode; trApply(tc); },

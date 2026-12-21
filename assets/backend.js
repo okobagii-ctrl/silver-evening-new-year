@@ -83,10 +83,12 @@
     },
     logout() { pass = ''; DEMO = null; try { sessionStorage.removeItem(LS.pass); } catch (e) {} try { localStorage.removeItem(LS.pass); } catch (e) {} },
     check: p => p === pass,
-    list: () => call('list'),
+    // the last good list stays on this device, so the draw still opens when the connection is down
+    list: () => call('list').then(r => { try { sessionStorage.setItem('mu26_list', JSON.stringify(r)); } catch (e) {} return r; })
+      .catch(e => { if (!e.auth) { try { const s = sessionStorage.getItem('mu26_list'); if (s) return JSON.parse(s); } catch (x) {} } throw e; }),
     checkin(c) { enqueue({ a: 'checkin', c, at: Date.now(), dev: get(LS.dev, '') }); },
     undo: c => call('undo', { c }),
-    win: c => call('win', { c }),
+    win: c => call('win', { c }).catch(() => { enqueue({ a: 'win', c }); return null; }),
     resetWins: () => call('resetwin', {}),
     flush
   };

@@ -642,3 +642,11 @@ body.m-board .bokeh,body.m-draw .bokeh{display:none}
 .prog2 li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.4}
 .prog2 li:last-child{border-bottom:1px solid var(--line)}
 .prog2 .n{font:600 16px/1.4 CG,Georgia,serif;color:var(--red);text-align:right}
+
+/* 12 prizes: six plaques per side, a little tighter; the grand prize gets gold */
+.plaques{gap:12px}
+.plq{height:100px;gap:14px}
+.plq .n{width:56px;height:56px;font-size:27px}
+.plq.grand{box-shadow:0 0 0 2px #f4d27a,0 0 30px rgba(244,210,122,.55)}
+.plq.grand .n{background:linear-gradient(#fff3c4,#d9a441);color:#5b0a17}
+.winner.grand #wP{color:#f4d27a;font-weight:700}

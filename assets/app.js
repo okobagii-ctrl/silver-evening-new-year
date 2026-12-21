@@ -300,7 +300,9 @@
   });
 
   /* ── draw ────────────────────────────────────── */
-  const PRIZES = 10;
+  const PRIZES = 12;
+  // 11 vouchers of 500 000₮ and one grand prize of 1 000 000₮, drawn last
+  const prizeOf = n => (n === PRIZES ? { v: '1 000 000₮', grand: true } : { v: '500 000₮', grand: false });
   let dData = null, spinning = false, lastWin = null;
   const dst = $('dstage');
   function fitDraw() { dst.style.setProperty('--ds', Math.min(innerWidth / 1920, innerHeight / 1080)); }
@@ -334,8 +336,8 @@
   const winSet = () => new Set((dData.winners || []).map(w => w.c));
   function plaque(i, W) {
     const w = W[i], g = w && dData.guests.find(x => x.c === w.c);
-    if (!w) return `<li class="plq empty"><span class="n">${i + 1}</span><span class="t"><span class="nm2">Хэн байх бол?</span></span></li>`;
-    return `<li class="plq${lastWin === w.c ? ' new' : ''}"><span class="n">${i + 1}</span><span class="t"><span class="pc">${esc(w.c)}</span><span class="nm2">${esc(g ? g.n : '')}</span><span class="dp">${esc(g && g.d ? g.d : '')}</span></span></li>`;
+    if (!w) return `<li class="plq empty${prizeOf(i + 1).grand ? ' grand' : ''}"><span class="n">${i + 1}</span><span class="t"><span class="nm2">Хэн байх бол?</span></span></li>`;
+    return `<li class="plq${lastWin === w.c ? ' new' : ''}${prizeOf(i + 1).grand ? ' grand' : ''}"><span class="n">${i + 1}</span><span class="t"><span class="pc">${esc(w.c)}</span><span class="nm2">${esc(g ? g.n : '')}</span><span class="dp">${esc(g && g.d ? g.d : '')}</span></span></li>`;
   }
   function fitWall() {
     const wall = $('wall'); let f = 44, n = 0;
@@ -350,10 +352,10 @@
   function drawRender() {
     const ws = winSet(), M = members(), W = dData.winners || [];
     $('wall').innerHTML = M.slice().sort((a, b) => a.c.localeCompare(b.c)).map(g => `<span class="nm${ws.has(g.c) ? ' won' : ''}" data-c="${esc(g.c)}">${esc(g.c)}</span>`).join('');
-    $('dListL').innerHTML = [0, 1, 2, 3, 4].map(i => plaque(i, W)).join('');
-    $('dListR').innerHTML = [5, 6, 7, 8, 9].map(i => plaque(i, W)).join('');
+    $('dListL').innerHTML = [0, 1, 2, 3, 4, 5].map(i => plaque(i, W)).join('');
+    $('dListR').innerHTML = [6, 7, 8, 9, 10, 11].map(i => plaque(i, W)).join('');
     const left = PRIZES - W.length, pool = M.filter(g => !ws.has(g.c)).length;
-    $('dPrize').innerHTML = left > 0 ? `Мөнгөн шагнал <b>№${W.length + 1}</b> · ${PRIZES}-аас` : '<b>Бүх шагнал эзнээ оллоо</b>';
+    $('dPrize').innerHTML = left > 0 ? `Шагнал <b>№${W.length + 1}</b> · ${PRIZES}-аас · ${prizeOf(W.length + 1).v}` : '<b>Бүх шагнал эзнээ оллоо</b>';
     if (!spinning) setName(left > 0 ? 'Азтан хэн бэ?' : 'Баяр хүргэе!', '', true);
     $('dGo').disabled = spinning || left <= 0 || !pool;
     $('dHint').textContent = !M.length ? 'ҮЭ-ийн гишүүн жагсаалтад алга.' : (left > 0 ? `${pool} ҮЭ-ийн гишүүн оролцож байна · хүн бүрт ижил боломж` : '');
@@ -386,12 +388,12 @@
   }
   async function reveal(g) {
     const n = (dData.winners || []).length + 1, w = $('winner');
-    $('wP').textContent = 'Мөнгөн шагнал №' + n;
+    const pz = prizeOf(n); $('wP').textContent = 'Шагнал №' + n + ' · ' + pz.v + ' эрхийн бичиг'; w.classList.toggle('grand', pz.grand);
     $('wN').textContent = g.n; $('wD').textContent = g.d || ''; $('wC').textContent = g.c; $('wBig').textContent = g.c;
     w.classList.remove('boom'); w.classList.add('show', 'swell'); w.setAttribute('aria-hidden', 'false');
     fitText($('wN'), 1700);
     // 1) the winning code swells in the middle with a growing drum roll
-    const HOLD = 1700;
+    const HOLD = pz.grand ? 3200 : 1700;
     SND.suspense(HOLD / 1000);
     // 2) explosion: flash, shock rings, shaking stage, sparks — then the name and department
     setTimeout(() => {

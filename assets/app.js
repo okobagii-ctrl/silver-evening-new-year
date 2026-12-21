@@ -421,6 +421,52 @@
     try { dData = await BACKEND.resetWins(); } catch (x) {} drawRender();
   });
 
+  /* ── share: the invitation link with the official text, and a generic Story image ── */
+  // The Story image carries no name and no code: the code is personal and is used in the prize draw.
+  const SHARE_TEXT = 'Эрхэм хүндэт хамтрагч та бүхэн!\n«Мөнгөн үдэш» — Дохиолол холбооны II-р ангийн шинэ жилийн үдэшлэгт урьж байна.\n12 сарын 24, Пүрэв · 18:00 · Sonne Plaza, 5 давхар, B event hall.\n\nЦахим урилгаа нээхийн тулд ахлахаасаа авсан 4 оронтой кодоо оруулна уу. Энэ код азтан шалгаруулахад ашиглагдана — кодоо бусдад дамжуулахгүй байхыг анхаарна уу.';
+  function flash(btn, t) { const o = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = t; setTimeout(() => { btn.textContent = o; }, 2200); }
+  $('shareLink').addEventListener('click', async e => {
+    const b = e.currentTarget;
+    if (navigator.share) { try { await navigator.share({ title: 'Мөнгөн үдэш', text: SHARE_TEXT, url: SITE }); } catch (x) {} return; }
+    try { await navigator.clipboard.writeText(SHARE_TEXT + '\n' + SITE); flash(b, 'Текст, холбоос хуулагдлаа'); } catch (x) { flash(b, 'Хуулж чадсангүй'); }
+  });
+  async function storyImage() {
+    try { await Promise.all([document.fonts.load('600 150px CG'), document.fonts.load('500 40px IN')]); } catch (e) {}
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
+    const bg = x.createRadialGradient(540, 900, 100, 540, 960, 1150); bg.addColorStop(0, '#9b1428'); bg.addColorStop(0.5, '#6d0b1b'); bg.addColorStop(1, '#2a0208');
+    x.fillStyle = bg; x.fillRect(0, 0, 1080, 1920);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#f3d9dd'; x.font = '600 38px IN, sans-serif'; x.fillText('ШИНЭ ЖИЛИЙН ҮДЭШЛЭГ', 540, 330);
+    x.fillStyle = '#e9ecef'; x.font = 'italic 600 170px CG, Georgia, serif'; x.fillText('Мөнгөн үдэш', 540, 520);
+    x.fillStyle = '#f3dfe2'; x.font = '500 44px IN, sans-serif';
+    x.fillText('Дохиолол холбооны II-р анги', 540, 690);
+    x.fillText('2026.12.24 · Пүрэв · 18:00', 540, 752);
+    x.fillText('Sonne Plaza, 5 давхар · B event hall', 540, 814);
+    const q = qrcode(0, 'M'); q.addData(SITE); q.make(); const n = q.getModuleCount(), cell = Math.floor(520 / n), qs = n * cell, pad = 36;
+    const qx = (1080 - qs) / 2, qy = 1000;
+    x.fillStyle = '#fff'; x.fillRect(qx - pad, qy - pad, qs + 2 * pad, qs + 2 * pad);
+    x.fillStyle = '#1c1416';
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(qx + k * cell, qy + r * cell, cell, cell);
+    x.fillStyle = '#f3dfe2'; x.font = '500 38px IN, sans-serif';
+    x.fillText('Цахим урилгаа нээх: камераараа уншуулна уу', 540, qy + qs + pad + 90);
+    x.fillStyle = '#e9c3ca'; x.font = '600 36px IN, sans-serif';
+    x.fillText(SITE.replace(/^https?:\/\//, '').replace(/\/$/, ''), 540, qy + qs + pad + 160);
+    x.fillStyle = '#f3dfe2'; x.font = 'italic 500 48px CG, Georgia, serif';
+    x.fillText('Ахлахаасаа 4 оронтой кодоо аваарай', 540, 1790);
+    return c;
+  }
+  $('shareStory').addEventListener('click', async e => {
+    const b = e.currentTarget; b.disabled = true;
+    const c = await storyImage();
+    c.toBlob(async blob => {
+      b.disabled = false;
+      const file = new File([blob], 'monggon-udesh-story.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Мөнгөн үдэш' }); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+      flash(b, 'Зураг татагдлаа');
+    }, 'image/png');
+  });
+
   /* ── routing ─────────────────────────────────── */
   const need = fn => { if (BACKEND.loggedIn) fn(); else location.hash = '#admin'; };
   function route() {

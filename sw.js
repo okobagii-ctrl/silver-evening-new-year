@@ -1,6 +1,6 @@
 /* Мөнгөн үдэш — the site works without internet once opened: every file is kept on the device,
    so a slow or dropped connection never makes pages, music or the draw stall. */
-const CACHE = 'mu26-v29';
+const CACHE = 'mu26-v30';
 const FILES = ['./', 'index.html', 'assets/base.css', 'assets/site.css', 'assets/fonts.css', 'assets/fx.js', 'assets/sound.js',
   'assets/plan.js', 'assets/vault.js', 'assets/backend.js', 'assets/app.js', 'assets/qrcode.js', 'assets/logo.png', 'assets/logo-silver.png', 'assets/card-front.webp', 'assets/card-back-bg.webp', 'assets/logo-graphite.webp', 'assets/script-logo.webp', 'assets/fonts/badscript-cyr.woff2', 'assets/title-2.webp', 'assets/silver.webp', 'assets/countdown.mp3', 'assets/draw.mp3', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/guests.enc.json', 'assets/admin.enc.json'];
 self.addEventListener('install', e => {

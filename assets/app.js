@@ -467,6 +467,77 @@
     }, 'image/png');
   });
 
+  /* ── personal Story video: the guest's own invitation with the song, 9 seconds, downloadable ── */
+  // The video shows the name, department and table; the code is not shown, since it is used in the prize draw.
+  function drawStory(x, t, g) {
+    const W = 1080, H = 1920, ease = v => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3);
+    const al = (a, b) => ease((t - a) / (b - a));
+    const bg = x.createRadialGradient(W / 2, 900, 120, W / 2, 960, 1250);
+    bg.addColorStop(0, '#9b1428'); bg.addColorStop(0.5, '#6d0b1b'); bg.addColorStop(1, '#2a0208');
+    x.globalAlpha = 1; x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#f5f1f3';
+    for (let i = 0; i < 90; i++) {
+      const sx = (i * 397) % W, sp = 30 + ((i * 37) % 60), sy = (((i * 613) % H) + (t * sp) / 1000) % H;
+      x.globalAlpha = 0.25 + (i % 5) * 0.12; x.beginPath(); x.arc(sx, sy, 2 + (i % 4), 0, 6.283); x.fill();
+    }
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    const put = (s, y, font, color, a, maxW) => {
+      if (!s || a <= 0) return;
+      x.save(); x.globalAlpha = a; x.fillStyle = color; x.font = font;
+      if (maxW) { let sz = parseFloat(font.match(/(\d+)px/)[1]); while (x.measureText(s).width > maxW && sz > 20) { sz -= 2; x.font = font.replace(/\d+px/, sz + 'px'); } }
+      x.fillText(s, W / 2, y); x.restore();
+    };
+    put('ШИНЭ ЖИЛИЙН ҮДЭШЛЭГ', 330, '600 38px IN, sans-serif', '#f3d9dd', al(300, 1200), 980);
+    put('Мөнгөн үдэш', 520 + (1 - al(600, 1600)) * 40, 'italic 600 170px CG, Georgia, serif', '#e9ecef', al(600, 1600), 1020);
+    put('Эрхэм хүндэт', 860, '500 44px IN, sans-serif', '#f3dfe2', al(1800, 2400));
+    put(g.name, 990, '600 120px CG, Georgia, serif', '#ffffff', al(2000, 2800), 980);
+    put(g.dept || '', 1100, '500 40px IN, sans-serif', '#f3dfe2', al(3400, 3800), 980);
+    if (g.table) {
+      put('Таны ширээ', 1270, '500 40px IN, sans-serif', '#f3dfe2', al(5000, 5400));
+      put(String(g.table), 1490, '600 300px CG, Georgia, serif', '#ffffff', al(5300, 5900));
+    }
+    put('12 сарын 24 · Пүрэв · 18:00', 1680, '600 42px IN, sans-serif', '#f3dfe2', al(7000, 7400));
+    put('B event hall · Sonne Plaza, 5 давхар', 1745, '500 36px IN, sans-serif', '#e9c3ca', al(7200, 7600), 980);
+    put('Тавтай морил!', 1860, 'italic 600 80px CG, Georgia, serif', '#f4d27a', al(7800, 8400), 980);
+  }
+  async function storyVideo() {
+    const b = $('storyVid'); if (!guest || b.disabled) return;
+    const label = b.textContent; b.disabled = true; b.textContent = 'Бичиж байна… 9 сек';
+    const g = guest;
+    let actx = null, src = null, fail = false;
+    try {
+      await Promise.all([document.fonts.load('600 150px CG'), document.fonts.load('500 40px IN')]).catch(() => {});
+      const ab = await (await fetch('assets/countdown.mp3')).arrayBuffer();
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      const buf = await new Promise((res, rej) => { const p = actx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); });
+      const dest = actx.createMediaStreamDestination();
+      src = actx.createBufferSource(); src.buffer = buf;
+      const gain = actx.createGain(); gain.gain.setValueAtTime(1, actx.currentTime + 8.1); gain.gain.linearRampToValueAtTime(0, actx.currentTime + 9);
+      src.connect(gain); gain.connect(dest);
+      const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const x = cv.getContext('2d');
+      const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+      const type = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+      const rec = new MediaRecorder(stream, type ? { mimeType: type } : {});
+      const chunks = []; rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      const stopped = new Promise(r => { rec.onstop = r; });
+      rec.start(250); src.start(actx.currentTime + 0.05);
+      const T0 = performance.now(), DUR = 9000;
+      await new Promise(resolve => { const f = () => { const t = performance.now() - T0; drawStory(x, t, g); if (t < DUR) requestAnimationFrame(f); else resolve(); }; f(); });
+      rec.stop(); await stopped;
+      const mime = rec.mimeType || 'video/webm';
+      const blob = new Blob(chunks, { type: mime });
+      const file = new File([blob], 'monggon-udesh-urilga.' + (mime.includes('mp4') ? 'mp4' : 'webm'), { type: mime });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Мөнгөн үдэш' }); return; } catch (x2) { if (x2 && x2.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { fail = true; console.error("story video", e); }
+    finally {
+      try { src && src.stop(); } catch (x3) {} try { actx && actx.close(); } catch (x4) {}
+      b.disabled = false; b.textContent = fail ? 'Бичлэг хийж чадсангүй' : label;
+      if (fail) setTimeout(() => { b.textContent = label; }, 2500);
+    }
+  }
+  $('storyVid').addEventListener('click', storyVideo);
+
   /* ── routing ─────────────────────────────────── */
   const need = fn => { if (BACKEND.loggedIn) fn(); else location.hash = '#admin'; };
   function route() {

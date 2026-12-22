@@ -6,6 +6,7 @@
   /* ── Glitter snow on a fixed canvas ───────────────────────────── */
   // weak devices (cheap Android screens) get fewer particles and a 1× canvas, so sound never stutters
   const LOW = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  if (LOW) document.documentElement.classList.add('low');
   const SPR = {};
   function sprite(c) {   // each star is drawn once into a small bitmap, then stamped — far cheaper than a path per flake
     if (SPR[c]) return SPR[c];
@@ -14,17 +15,20 @@
     g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill();
     return (SPR[c] = cv);
   }
+  const DOT = document.createElement('canvas'); DOT.width = DOT.height = 16;
+  { const g = DOT.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(8, 8, 7.5, 0, 6.283); g.fill(); }
   function snow(canvas, opts) {
     opts = Object.assign({ density: 1 }, opts || {});
     if (LOW) opts.density *= 0.5;
     const ctx = canvas.getContext('2d');
     let W = 0, H = 0, dpr = 1, parts = [], bursts = [], raf = 0, last = 0;
     function size() {
-      dpr = LOW ? 1 : Math.min(2, devicePixelRatio || 1);
+      // soft dots need no sharp pixels: phones draw the snow at 1×, which is four times less work
+      dpr = LOW || innerWidth < 900 ? 1 : Math.min(1.5, devicePixelRatio || 1);
       W = canvas.clientWidth; H = canvas.clientHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.round(Math.min(260, (W * H) / 9000) * opts.density);
+      const n = Math.round(Math.min(160, (W * H) / 11000) * opts.density);
       while (parts.length < n) parts.push(make(true));
       parts.length = n;
     }
@@ -48,8 +52,7 @@
           const a = p.a * (0.35 + 0.65 * Math.abs(Math.sin(t / 1000 * p.tw + p.ph)));
           star(x, p.y, p.r, a, '#ffffff'); star(x, p.y, p.r * 0.45, a, '#e8ecf0');
         } else {
-          ctx.globalAlpha = p.a * 0.85; ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(x, p.y, p.r, 0, 6.283); ctx.fill();
+          ctx.globalAlpha = p.a * 0.85; ctx.drawImage(DOT, x - p.r, p.y - p.r, p.r * 2, p.r * 2);
         }
       }
       for (let i = bursts.length - 1; i >= 0; i--) {
@@ -174,7 +177,7 @@
       let lights = '';
       for (let x = 10; x < W; x += 26 + r() * 22) {
         const y = 22 + r() * 34;
-        lights += `<circle class="tw" style="animation-delay:${(r() * 2.4).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2.2 + r() * 1.6).toFixed(1)}" fill="#fff" filter="url(#${id}glow)"/>`;
+        lights += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2.2 + r() * 1.6).toFixed(1)}" fill="#fff" filter="url(#${id}glow)"/>`;
       }
       // hanging baubles on silver threads
       let drops = '';
@@ -239,14 +242,14 @@
         band += `<path d="${d}" fill="none" stroke="url(#${id}s)" stroke-width="1.4" opacity="${op}"/>`;
         for (let i = 0; i < seg; i++) for (let t = .07; t < 1; t += .1) {
           const x = i * sw + t * sw, y = y0 + 2 * sag * t * (1 - t);
-          sp += `<circle class="tw" style="animation-delay:${(r() * 2.4).toFixed(2)}s" cx="${F(x)}" cy="${F(y)}" r="${F(1 + r() * 1.3)}" fill="#fff" filter="url(#${id}g)"/>`;
+          sp += `<circle cx="${F(x)}" cy="${F(y)}" r="${F(1 + r() * 1.3)}" fill="#fff" filter="url(#${id}g)"/>`;
         }
       }
       // sparkles and small flakes drifting under the band
       for (let i = 0; i < W / 16 * o.density; i++) {
         const x = r() * W, y = Math.pow(r(), 1.5) * H * .75, s = 1.6 + r() * 4.4;
         sp += r() < .55
-          ? `<path class="tw" style="animation-delay:${(r() * 2.4).toFixed(2)}s" d="${spark(x, y, s)}" fill="#fff" filter="url(#${id}g)"/>`
+          ? `<path d="${spark(x, y, s)}" fill="#fff" filter="url(#${id}g)"/>`
           : `<path d="${flakePath(x, y, s * 1.4, r() * 60, i % 3)}" fill="none" stroke="url(#${id}s)" stroke-width="${(s * .14).toFixed(2)}" stroke-linecap="round" opacity="${(.45 + r() * .5).toFixed(2)}"/>`;
       }
       // silver snowflakes hanging on fine threads

@@ -421,53 +421,6 @@
     try { dData = await BACKEND.resetWins(); } catch (x) {} drawRender();
   });
 
-  /* ── share: the invitation link with the official text, and a generic Story image ── */
-  // The Story image carries no name and no code: the code is personal and is used in the prize draw.
-  const SHARE_TEXT = 'Эрхэм хүндэт хамт олон оо!\n\nШинэ 2027 оны баярын мэнд хүргэе! ✨\nДохиолол холбооны II-р ангийн «Мөнгөн үдэш» шинэ жилийн баярын цэнгүүнд та бүхнийг хүндэтгэн урьж байна.\n\n📅 2026 оны 12 сарын 24, Пүрэв гараг, 18:00\n📍 Sonne Plaza, 5 давхар, B event hall\n\nЦахим урилгаа доорх холбоосоор нээнэ үү. Хувийн 4 оронтой кодоо тасгийнхаа ахлахаас аваарай.\n🔐 Таны код урилга нээх, ирц бүртгүүлэх, азтан шалгаруулахад ашиглагдана. Кодоо бусдад дамжуулахгүй байхыг анхаарна уу.\n\nХүндэтгэсэн,\nДохиолол холбооны II-р анги';
-  function flash(btn, t) { const o = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = t; setTimeout(() => { btn.textContent = o; }, 2200); }
-  $('shareTg').addEventListener('click', () => { location.href = 'https://t.me/share/url?url=' + encodeURIComponent(SITE) + '&text=' + encodeURIComponent(SHARE_TEXT); });
-  $('shareLink').addEventListener('click', async e => {
-    const b = e.currentTarget;
-    if (navigator.share) { try { await navigator.share({ title: 'Мөнгөн үдэш', text: SHARE_TEXT, url: SITE }); } catch (x) {} return; }
-    try { await navigator.clipboard.writeText(SHARE_TEXT + '\n' + SITE); flash(b, 'Текст, холбоос хуулагдлаа'); } catch (x) { flash(b, 'Хуулж чадсангүй'); }
-  });
-  async function storyImage() {
-    try { await Promise.all([document.fonts.load('600 150px CG'), document.fonts.load('500 40px IN')]); } catch (e) {}
-    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
-    const bg = x.createRadialGradient(540, 900, 100, 540, 960, 1150); bg.addColorStop(0, '#9b1428'); bg.addColorStop(0.5, '#6d0b1b'); bg.addColorStop(1, '#2a0208');
-    x.fillStyle = bg; x.fillRect(0, 0, 1080, 1920);
-    x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillStyle = '#f3d9dd'; x.font = '600 38px IN, sans-serif'; x.fillText('ШИНЭ ЖИЛИЙН ҮДЭШЛЭГ', 540, 330);
-    x.fillStyle = '#e9ecef'; x.font = 'italic 600 170px CG, Georgia, serif'; x.fillText('Мөнгөн үдэш', 540, 520);
-    x.fillStyle = '#f3dfe2'; x.font = '500 44px IN, sans-serif';
-    x.fillText('Дохиолол холбооны II-р анги', 540, 690);
-    x.fillText('2026.12.24 · Пүрэв · 18:00', 540, 752);
-    x.fillText('Sonne Plaza, 5 давхар · B event hall', 540, 814);
-    const q = qrcode(0, 'M'); q.addData(SITE); q.make(); const n = q.getModuleCount(), cell = Math.floor(520 / n), qs = n * cell, pad = 36;
-    const qx = (1080 - qs) / 2, qy = 1000;
-    x.fillStyle = '#fff'; x.fillRect(qx - pad, qy - pad, qs + 2 * pad, qs + 2 * pad);
-    x.fillStyle = '#1c1416';
-    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(qx + k * cell, qy + r * cell, cell, cell);
-    x.fillStyle = '#f3dfe2'; x.font = '500 38px IN, sans-serif';
-    x.fillText('Цахим урилгаа нээх: камераараа уншуулна уу', 540, qy + qs + pad + 90);
-    x.fillStyle = '#e9c3ca'; x.font = '600 36px IN, sans-serif';
-    x.fillText(SITE.replace(/^https?:\/\//, '').replace(/\/$/, ''), 540, qy + qs + pad + 160);
-    x.fillStyle = '#f3dfe2'; x.font = 'italic 500 48px CG, Georgia, serif';
-    x.fillText('Ахлахаасаа 4 оронтой кодоо аваарай', 540, 1790);
-    return c;
-  }
-  $('shareStory').addEventListener('click', async e => {
-    const b = e.currentTarget; b.disabled = true;
-    const c = await storyImage();
-    c.toBlob(async blob => {
-      b.disabled = false;
-      const file = new File([blob], 'monggon-udesh-story.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Мөнгөн үдэш' }); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
-      flash(b, 'Зураг татагдлаа');
-    }, 'image/png');
-  });
-
   /* ── Story video: the same envelope → card the guest sees on the site, recorded with the song ──
      The envelope and the card are copied from the page itself (same pictures, fonts and layout), drawn on a
      1080×1920 canvas frame by frame and recorded. Only the personal code is hidden: it is used in the prize draw. */
@@ -594,11 +547,22 @@
     const eFlap = bez([.4, 0], [.2, 1]), eInner = bez([.3, .7], [.2, 1]), eGone = bez([.5, 0], [.3, 1]), eIn = bez([.2, .8], [.2, 1]), eFlip = bez([.3, .7], [.2, 1]);
     const prog = (t, a, d) => Math.min(1, Math.max(0, (t - a) / d));
 
-    function bg(x, t) {
-      x.save(); x.translate(W / 2, 0); x.scale(1, .75 * H / (1.2 * W));
+    // everything that does not change is drawn once into its own picture; each frame only stamps pictures
+    const BG = layer(W, H); { const x = BG.getContext('2d'); x.save(); x.translate(W / 2, 0); x.scale(1, .75 * H / (1.2 * W));
       const gr = x.createRadialGradient(0, 0, 0, 0, 0, 1.2 * W); gr.addColorStop(0, '#a0172b'); gr.addColorStop(.5, '#7e0f1c'); gr.addColorStop(1, '#4a0710');
-      x.fillStyle = gr; x.fillRect(-W, 0, 2 * W, 4 * H); x.restore();
-      for (const b of bokeh) { const y = (b.y - b.v * t / 1000 + H * 2) % H; const rg2 = x.createRadialGradient(b.x, y, 0, b.x, y, b.r); rg2.addColorStop(0, `rgba(255,255,255,${b.a})`); rg2.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = rg2; x.fillRect(b.x - b.r, y - b.r, b.r * 2, b.r * 2); }
+      x.fillStyle = gr; x.fillRect(-W, 0, 2 * W, 4 * H); x.restore(); }
+    const BOK = layer(256, 256); { const x = BOK.getContext('2d'), g2 = x.createRadialGradient(128, 128, 0, 128, 128, 128); g2.addColorStop(0, 'rgba(255,255,255,1)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g2; x.fillRect(0, 0, 256, 256); }
+    const DOT = layer(32, 32); { const x = DOT.getContext('2d'); x.fillStyle = '#f5f1f3'; x.beginPath(); x.arc(16, 16, 15, 0, 6.283); x.fill(); }
+    const SP = 60 * Se, EB = layer(EW + SP * 2, EH + SP * 2.6); { const x = EB.getContext('2d'); x.translate(SP, SP);
+      x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 40 * Se; x.shadowOffsetY = 30 * Se;
+      const gb = x.createLinearGradient(0, 0, EW * .35, EH); gb.addColorStop(0, '#b51a30'); gb.addColorStop(1, '#86101f'); x.fillStyle = gb;
+      x.beginPath(); x.roundRect(0, 0, EW, EH, 8 * Se); x.fill(); }
+    const CP = 80, shadowed = L => { const c = layer(CW + CP * 2, CH + CP * 2.4), x = c.getContext('2d'); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 36 * Sc; x.shadowOffsetY = 18 * Sc; x.drawImage(L, CP, CP); return c; };
+    const cardFrontS = shadowed(cardFront), cardBackS = shadowed(cardBack);
+    function bg(x, t) {
+      x.drawImage(BG, 0, 0);
+      for (const b of bokeh) { const y = (b.y - b.v * t / 1000 + H * 2) % H; x.globalAlpha = b.a; x.drawImage(BOK, b.x - b.r, y - b.r, b.r * 2, b.r * 2); }
+      x.globalAlpha = 1;
       // light rays when the envelope opens
       const pr = prog(t, T_GONE, 3200);
       if (pr > 0 && pr < 1) {
@@ -608,7 +572,7 @@
         for (let k = 0; k < 20; k++) { const a0 = k * 18 * Math.PI / 180; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, a0, a0 + 6 * Math.PI / 180); x.closePath(); x.fill(); }
         x.restore();
       }
-      for (const s of glitter) { const y = (s.y + s.v * t / 1000) % H, xx = s.x + Math.sin(t / 900 + s.s) * 14; x.globalAlpha = s.a * (.6 + .4 * Math.sin(t / 300 + s.s)); x.fillStyle = '#f5f1f3'; x.beginPath(); x.arc(xx, y, s.r, 0, 6.283); x.fill(); }
+      for (const s of glitter) { const y = (s.y + s.v * t / 1000) % H, xx = s.x + Math.sin(t / 900 + s.s) * 14; x.globalAlpha = s.a * (.6 + .4 * Math.sin(t / 300 + s.s)); x.drawImage(DOT, xx - s.r, y - s.r, s.r * 2, s.r * 2); }
       x.globalAlpha = 1;
       if (garl) x.drawImage(garl, 0, 0, W, garlH);
     }
@@ -619,9 +583,7 @@
       x.save(); x.globalAlpha = op; x.translate(ECX, ECY + dy); x.scale(sc, sc); x.translate(-EW / 2, -EH / 2);
       const flap = () => { const k = Math.cos(pf * Math.PI); if (Math.abs(k) < .01) return; x.save(); x.translate(flapR.x, flapR.y); x.scale(1, k); if (flapSvg) x.drawImage(flapSvg, 0, 0, flapR.w, flapR.h); x.restore(); };
       // back with its drop shadow
-      x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 40 * Se; x.shadowOffsetY = 30 * Se;
-      const gb = x.createLinearGradient(0, 0, EW * .35, EH); gb.addColorStop(0, '#b51a30'); gb.addColorStop(1, '#86101f'); x.fillStyle = gb;
-      x.beginPath(); x.roundRect(0, 0, EW, EH, 8 * Se); x.fill(); x.restore();
+      x.drawImage(EB, -SP, -SP);
       if (flipped) flap();
       // the inner card slides up out of the envelope
       const iy = inner.y - inner.h * .48 * (t < T_OPEN + 500 ? 0 : eInner(prog(t, T_OPEN + 500, 1100)));
@@ -650,8 +612,7 @@
       const pi = eIn(prog(t, T_CARD, 1100)), pf = eFlip(prog(t, T_FLIP, 900)), ang = pf * Math.PI;
       const sx = Math.abs(Math.cos(ang)), face = ang < Math.PI / 2 ? cardFront : cardBack;
       x.save(); x.globalAlpha = pi; x.translate(CX, CY + (1 - pi) * 60 * Sc); const s = .85 + .15 * pi; x.scale(s * Math.max(sx, .002), s);
-      x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 60 * Sc * .6; x.shadowOffsetY = 30 * Sc * .6;
-      x.drawImage(face, -CW / 2, -CH / 2); x.restore();
+      x.drawImage(face === cardFront ? cardFrontS : cardBackS, -CW / 2 - CP, -CH / 2 - CP); x.restore();
     }
     function sparks(x, t) {
       for (const p of bursts) {
@@ -659,58 +620,101 @@
         const px = p.x + p.vx * u * .6, py = p.y + p.vy * u * .6 + 420 * u * u, a = 1 - u / p.life;
         x.globalAlpha = a; x.fillStyle = p.star ? '#ffffff' : '#e9ecef';
         if (p.star) { x.save(); x.translate(px, py); x.rotate(u * 3); x.fillRect(-p.r * 1.6, -p.r * .25, p.r * 3.2, p.r * .5); x.fillRect(-p.r * .25, -p.r * 1.6, p.r * .5, p.r * 3.2); x.restore(); }
-        else { x.beginPath(); x.arc(px, py, p.r * .7, 0, 6.283); x.fill(); }
+        else x.drawImage(DOT, px - p.r * .7, py - p.r * .7, p.r * 1.4, p.r * 1.4);
       }
       x.globalAlpha = 1;
     }
     return { W, H, DUR, T_OPEN, frame(x, t) { bg(x, t); envelopeAt(x, t); cardAt(x, t); sparks(x, t); } };
   }
 
+  const loadScript = src => new Promise((res, rej) => { if (window.Mp4Muxer) return res(); const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = rej; document.head.appendChild(e); });
+  async function musicFor(durMs) {
+    // the song, already faded in and out, rendered offline (no speaker, no live timing)
+    const ab = await (await fetch('assets/countdown.mp3')).arrayBuffer();
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, SR = 48000, N = Math.ceil(SR * durMs / 1000);
+    const dec = new OAC(2, SR, SR), buf = await new Promise((res, rej) => { const p = dec.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); });
+    const oac = new OAC(2, N, SR), src = oac.createBufferSource(), gain = oac.createGain(), end = durMs / 1000;
+    src.buffer = buf; src.connect(gain); gain.connect(oac.destination);
+    gain.gain.setValueAtTime(0.0001, 0); gain.gain.exponentialRampToValueAtTime(1, 0.4); gain.gain.setValueAtTime(1, end - 1); gain.gain.linearRampToValueAtTime(0, end);
+    src.start(0, 0);
+    return oac.startRendering();
+  }
+  async function encodeFrames(st, music, onProgress) {
+    if (!('VideoEncoder' in window && 'AudioEncoder' in window && 'VideoFrame' in window && 'AudioData' in window)) return null;
+    const FPS = 30, W = st.W, H = st.H;
+    let vcfg = null;
+    for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) {
+      const c = { codec, width: W, height: H, bitrate: 10000000, framerate: FPS, avc: { format: 'avc' } };
+      try { if ((await VideoEncoder.isConfigSupported(c)).supported) { vcfg = c; break; } } catch (e) {}
+    }
+    // AAC sound where the phone can make it (best for Instagram), otherwise Opus in the same MP4
+    let acfg = null, acodec = 'aac';
+    for (const [codec, mc] of [['mp4a.40.2', 'aac'], ['opus', 'opus']]) {
+      const c = { codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 };
+      try { if ((await AudioEncoder.isConfigSupported(c)).supported) { acfg = c; acodec = mc; break; } } catch (e) {}
+    }
+    if (!vcfg || !acfg) return null;
+    await loadScript('assets/mp4-muxer.js');
+    const target = new Mp4Muxer.ArrayBufferTarget();
+    const mux = new Mp4Muxer.Muxer({ target, fastStart: 'in-memory', video: { codec: 'avc', width: W, height: H, frameRate: FPS }, audio: { codec: acodec, sampleRate: 48000, numberOfChannels: 2 } });
+    let err = null;
+    const ve = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: e => { err = e; } }); ve.configure(vcfg);
+    const ae = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: e => { err = e; } }); ae.configure(acfg);
+    // sound
+    const L = music.getChannelData(0), R = music.getChannelData(1), F = 1024;
+    for (let i = 0; i < L.length; i += F) {
+      const n = Math.min(F, L.length - i), d = new Float32Array(n * 2); d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / 48000 * 1e6), data: d });
+      ae.encode(ad); ad.close();
+    }
+    // picture: every frame is drawn at its exact time, however long the phone takes to draw it
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+    const N = Math.round(st.DUR / 1000 * FPS);
+    for (let i = 0; i < N; i++) {
+      if (err) throw err;
+      st.frame(x, i * 1000 / FPS);
+      const vf = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+      ve.encode(vf, { keyFrame: i % 60 === 0 }); vf.close();
+      if (ve.encodeQueueSize > 4) await new Promise(r => { const w = () => (ve.encodeQueueSize > 2 ? setTimeout(w, 5) : r()); w(); });
+      if (i % 6 === 0) { onProgress(i / N); await new Promise(r => setTimeout(r, 0)); }
+    }
+    await ve.flush(); await ae.flush(); if (err) throw err;
+    mux.finalize();
+    return new Blob([target.buffer], { type: 'video/mp4' });
+  }
+  async function liveRecord(st, music, onProgress) {
+    // fallback for browsers without frame-by-frame encoding: plays the scene once and records it
+    const ACtx = window.AudioContext || window.webkitAudioContext, actx = new ACtx(); await actx.resume();
+    const cv = document.createElement('canvas'); cv.width = st.W; cv.height = st.H; const x = cv.getContext('2d'); st.frame(x, 0);
+    const dest = actx.createMediaStreamDestination(), src = actx.createBufferSource(); src.buffer = music; src.connect(dest);
+    const tracks = [...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()];
+    const type = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+    const rec = new MediaRecorder(new MediaStream(tracks), Object.assign({ videoBitsPerSecond: 8000000 }, type ? { mimeType: type } : {}));
+    const chunks = []; rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(r => { rec.onstop = r; });
+    rec.start(250); src.start();
+    const T0 = performance.now();
+    await new Promise(resolve => { const f = () => { const t = performance.now() - T0; st.frame(x, Math.min(t, st.DUR)); onProgress(t / st.DUR); if (t < st.DUR) requestAnimationFrame(f); else resolve(); }; f(); });
+    rec.stop(); await stopped; try { src.stop(); actx.close(); } catch (e) {}
+    return new Blob(chunks, { type: (rec.mimeType || type || 'video/webm').split(';')[0] });
+  }
   async function storyVideo() {
     const b = $('storyVid'); if (!guest || b.disabled) return;
     const label = b.textContent; b.disabled = true; b.textContent = 'Бэлдэж байна…';
-    const g = guest;
-    // the sound has to start from this tap (phones allow audio only after a touch)
-    const ACtx = window.AudioContext || window.webkitAudioContext;
-    let actx = null, src = null, fail = false;
-    try { actx = new ACtx(); actx.resume(); } catch (e) {}
+    const g = guest; let fail = false;
     try {
-      const st = await buildStory(g);
-      const cv = document.createElement('canvas'); cv.width = st.W; cv.height = st.H; const x = cv.getContext('2d');
-      st.frame(x, 0);
-      const tracks = [...cv.captureStream(30).getVideoTracks()];
-      if (actx) {
-        const ab = await (await fetch('assets/countdown.mp3')).arrayBuffer();
-        const buf = await new Promise((res, rej) => { const p = actx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); });
-        const dest = actx.createMediaStreamDestination(), gain = actx.createGain();
-        src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); gain.connect(dest);
-        tracks.push(...dest.stream.getAudioTracks());
-        var startAudio = () => { const t0 = actx.currentTime, end = t0 + st.DUR / 1000; gain.gain.setValueAtTime(0.0001, t0); gain.gain.exponentialRampToValueAtTime(1, t0 + 0.4); gain.gain.setValueAtTime(1, end - 1); gain.gain.linearRampToValueAtTime(0, end); src.start(t0, 0); };
-      }
-      const type = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
-      const rec = new MediaRecorder(new MediaStream(tracks), Object.assign({ videoBitsPerSecond: 8000000 }, type ? { mimeType: type } : {}));
-      const chunks = []; rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-      const stopped = new Promise(r => { rec.onstop = r; });
-      rec.start(250); if (typeof startAudio === 'function') startAudio();
-      const T0 = performance.now();
-      await new Promise(resolve => {
-        const f = () => {
-          const t = performance.now() - T0; st.frame(x, Math.min(t, st.DUR));
-          b.textContent = 'Бичиж байна… ' + Math.max(0, Math.ceil((st.DUR - t) / 1000)) + ' сек';
-          if (t < st.DUR) requestAnimationFrame(f); else resolve();
-        };
-        f();
-      });
-      rec.stop(); await stopped;
-      const mime = (rec.mimeType || type || 'video/webm').split(';')[0];
-      const blob = new Blob(chunks, { type: mime });
+      const st = await buildStory(g), music = await musicFor(st.DUR);
+      const show = p => { b.textContent = 'Бичлэг хийж байна… ' + Math.min(99, Math.round(p * 100)) + '%'; };
+      let blob = null;
+      try { blob = await encodeFrames(st, music, show); } catch (e) { console.error('encode', e); blob = null; }
+      if (!blob) blob = await liveRecord(st, music, show);
+      const mime = blob.type || 'video/mp4';
       const file = new File([blob], 'Mongon-udesh-urilga.' + (mime.includes('mp4') ? 'mp4' : 'webm'), { type: mime });
       b.textContent = label;
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Мөнгөн үдэш' }); return; } catch (x2) { if (x2 && x2.name === 'AbortError') return; } }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
     } catch (e) { fail = true; console.error('story video', e); }
     finally {
-      try { src && src.stop(); } catch (x3) {} try { actx && actx.close(); } catch (x4) {}
       b.disabled = false; b.textContent = fail ? 'Бичлэг хийж чадсангүй' : label;
       if (fail) setTimeout(() => { b.textContent = label; }, 2500);
     }
